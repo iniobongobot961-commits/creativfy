@@ -111,6 +111,7 @@ input[type=range]{width:100%;accent-color:var(--brand);height:32px}
 .emo button{font-size:24px;min-height:42px;padding:0}
 .mk{display:flex;gap:6px;margin-bottom:8px}.mk input{flex:1;min-width:0}
 .mk .mic{width:44px;height:44px}.mk .mic svg{width:20px;height:20px}
+.selbox .btn{background:#fff}
 .selbox{background:#f3eff9;border-radius:14px;padding:10px;margin-bottom:14px}
 .making{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mut)}
 .spin{width:18px;height:18px;border:3px solid #ddd;border-top-color:var(--brand);border-radius:50%;animation:sp .8s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
@@ -180,7 +181,7 @@ input[type=range]{width:100%;accent-color:var(--brand);height:32px}
   <button class="btn pri full" id="charGo">Make character</button>
   <p class="note" id="charNote" style="margin-bottom:14px">Takes about 10 seconds. It goes into My stickers so you can use it again.</p>
   <label>My stickers</label><div class="stk" id="myStk"></div>
-  <label>Mama family</label><div class="stk" id="packStk"><p class="note">Loading…</p></div>
+  <div id="packStk"><p class="note">Loading stickers…</p></div>
   <label>Emojis</label><div class="emo" id="emoStk"></div>
  </div>
 
@@ -281,10 +282,14 @@ const BUILT=[
  T("countdown","Countdown","Celebration",{lay:"count",bg:{type:"solid",c:["#141414"]},deco:"stars",ac:"#ffd166",panel:"#141414",tf:"Anton",bf:"Poppins",sf:"Poppins",tc:"#141414",bc:"#ffffff",sc:"#ffd166",tup:1},"3","DAYS TO GO!","Our wedding 💍"),
  T("newyear","New Year countdown","Greetings",{lay:"count",bg:{type:"grad",c:["#0d1b4c","#3b0d4c"],a:160},deco:"confetti",ac:"#ffffff",panel:"#3b0d4c",tf:"Bebas Neue",bf:"Montserrat",sf:"Dancing Script",tc:"#3b0d4c",bc:"#ffffff",sc:"#ffd166"},"2027","Happy New Year! May this year bring you peace, joy and plenty open doors.","From all of us"),
  T("bignum","Big number","Business",{lay:"count",bg:{type:"solid",c:["#f7f4ee"]},deco:"rule",ac:"#7b2ff7",panel:"#ffffff",tf:"Poppins",bf:"Poppins",sf:"Poppins",tc:"#ffffff",bc:"#1d1d1d",sc:"#7b2ff7"},"1,000","Thank you for 1,000 followers! We couldn't have done it without you.","@yourhandle"),
+ T("grad","Congrats graduate","Celebration",{bg:{type:"grad",c:["#fff8e1","#ffe08a"],a:160},deco:"confetti",ac:"#b8860b",tf:"Playfair Display",bf:"Poppins",sf:"Dancing Script",tc:"#3b2a00",bc:"#3b2a00",sc:"#b8860b",tb:"split",stickers:[{src:"pack:graduate",x:.22,y:.66,w:.58}]},"Congratulations, Graduate! 🎓","• You worked hard\n• You never gave up\n• Now the sky is your starting point!","Proud of you"),
+ T("invite","Owambe invite","Celebration",{bg:{type:"grad",c:["#4a148c","#880e4f"],a:150},deco:"dots",ac:"#ffd54f",tf:"Abril Fatface",bf:"Poppins",sf:"Poppins",tc:"#ffd54f",bc:"#ffffff",sc:"#ffd54f",tb:"split",stickers:[{src:"pack:spray_money",x:.22,y:.66,w:.52}]},"You're invited! 🎉","• Saturday, 9 January\n• 12 noon till late\n• Colour of the day: purple & gold\n• Come and spray!","RSVP: 0800 000 0000"),
+ T("prayfor","Praying for you","Church",{bg:{type:"grad",c:["#e3f2fd","#bbdefb"],a:170},deco:"none",ac:"#1565c0",tf:"Playfair Display",bf:"Lora",sf:"Dancing Script",tc:"#0d2a4a",bc:"#16324f",sc:"#1565c0",tb:"split",stickers:[{src:"pack:praying",x:.24,y:.64,w:.66}]},"Praying for you 🙏","• Peace in your heart\n• Strength for today\n• Open doors this week\n• Healing and joy",""),
+ T("onmyway","\"I'm on my way\"","Pidgin",{bg:{type:"solid",c:["#fff3e0"]},deco:"none",ac:"#e65100",tf:"Baloo 2",bf:"Baloo 2",sf:"Baloo 2",tc:"#1d1d1d",bc:"#1d1d1d",sc:"#e65100",tb:"split",stickers:[{src:"pack:side_eye",x:.24,y:.64,w:.66}]},"Me when dem say \"I dey come\" 🙄","• 1 hour later\n• 2 hours later\n• Still \"I dey come\"","#NaijaTime"),
  T("condolence","Condolence","Sympathy",{bg:{type:"grad",c:["#3a3a3a","#111111"],a:180},deco:"thin",ac:"#bdbdbd",tf:"Cormorant Garamond",bf:"Lora",sf:"Lora",tc:"#ffffff",bc:"#dddddd",sc:"#bdbdbd"},"Rest in peace","Gone from our sight, but never from our hearts.","")
 ];
 const STYLE_KEYS=["bg","deco","ac","panel","tf","bf","sf","tc","bc","sc","tup","bb","tl","al","tb","stickers","lay","frame"];
-const KEYWORDS={chat:"chat whatsapp message text dm",event:"event programme flyer service party invitation",salesflyer:"sale flyer discount offer",news:"news breaking headline gist",sticky:"note reminder sticky todo",countdown:"countdown days to go",celebrant:"birthday photo celebrant",memory:"memory remembrance late",polaroid:"photo memories picture",wishes:"wish wishes list new year 2027",gold:"blessing prayer church sunday god grace",sunrise:"morning motivation inspire monday",notice:"notice alert reminder meeting closed",minimal:"quote thought simple",naija:"pidgin naija wetin abeg dey",birthday:"birthday celebrat congrat",word:"bible verse scripture word devotion psalm",sale:"sale discount price promo buy",love:"love wedding anniversary romance",night:"night sleep rest",announce:"announce event invitation programme service",condolence:"condolence rip rest sympathy death",ankara:"african culture traditional ankara",choir:"choir music rehearsal praise worship sing"};
+const KEYWORDS={grad:"graduation graduate convocation",invite:"invite invitation owambe party",prayfor:"pray praying prayer for you",chat:"chat whatsapp message text dm",event:"event programme flyer service party invitation",salesflyer:"sale flyer discount offer",news:"news breaking headline gist",sticky:"note reminder sticky todo",countdown:"countdown days to go",celebrant:"birthday photo celebrant",memory:"memory remembrance late",polaroid:"photo memories picture",wishes:"wish wishes list new year 2027",gold:"blessing prayer church sunday god grace",sunrise:"morning motivation inspire monday",notice:"notice alert reminder meeting closed",minimal:"quote thought simple",naija:"pidgin naija wetin abeg dey",birthday:"birthday celebrat congrat",word:"bible verse scripture word devotion psalm",sale:"sale discount price promo buy",love:"love wedding anniversary romance",night:"night sleep rest",announce:"announce event invitation programme service",condolence:"condolence rip rest sympathy death",ankara:"african culture traditional ankara",choir:"choir music rehearsal praise worship sing"};
 
 let server=[];
 const allT=()=>[...BUILT,...server];
@@ -484,7 +489,7 @@ function isDark(s){const col=(s.bg&&s.bg.c&&s.bg.c[0])||"#000";const n=parseInt(
 
 const view=$("view"),vc=view.getContext("2d");
 // ---------- stickers ----------
-let sel=-1,my={};const PACK=()=>window.CFY_PACK||{};
+let sel=-1,my={};let PACKALL=null;const PACK=()=>{if(PACKALL)return PACKALL;const a={...(window.CFY_PACK||{})};(window.CFY_PACKS||[]).forEach(p=>Object.assign(a,p.items));if(window.CFY_PACKS&&window.CFY_PACK)PACKALL=a;return a};
 function stkSrc(k){if(!k)return null;if(k.startsWith("pack:"))return(PACK()[k.slice(5)]||{}).src||null;if(k.startsWith("my:"))return my[k.slice(3)]||null;return k}
 function stkBox(t,W,H,S){if(t.emoji){const z=t.w*S;return[t.x*W-z/2,t.y*H-z/2,z,z]}const i=img(stkSrc(t.src));const r=i&&i.naturalWidth?i.naturalHeight/i.naturalWidth:1;const z=t.w*S,w=r>1?z/r:z,h=r>1?z:z*r;return[t.x*W-w/2,t.y*H-h/2,w,h]}
 function paintStickers(c,W,H,s,S,opt){(s.stickers||[]).forEach((t,i)=>{const[x,y,w,h]=stkBox(t,W,H,S);c.save();
@@ -518,7 +523,9 @@ const DB={db:null,open(){return this.db||(this.db=new Promise((res,rej)=>{const 
  async del(id){const d=await this.open();return new Promise(res=>{const t=d.transaction("stk","readwrite");t.objectStore("stk").delete(id);t.oncomplete=res})}};
 async function loadMy(){try{const all=await DB.all();my={};all.sort((a,b)=>b.at-a.at).forEach(o=>my[o.id]=o.src);myPanel();render()}catch(e){}}
 function myPanel(){const ids=Object.keys(my);$("myStk").innerHTML=ids.length?ids.map(id=>`<button data-add="my:${id}"><img src="${my[id]}" alt="My sticker"><span class="x" data-rmstk="${id}" role="button" aria-label="Delete sticker">×</span></button>`).join(""):`<p class="note" style="grid-column:1/-1;margin:0">Characters you make appear here.</p>`}
-function packPanel(){const p=PACK();const k=Object.keys(p);if(!k.length)return;$("packStk").innerHTML=k.map(id=>`<button data-add="pack:${id}" aria-label="${esc(p[id].name)}"><img src="${p[id].src}" alt=""></button>`).join("")}
+function packPanel(){PACKALL=null;const secs=[...(window.CFY_PACKS||[]),...(window.CFY_PACK?[{name:"Mama family",items:window.CFY_PACK}]:[])];if(!secs.length)return;
+ $("packStk").innerHTML=secs.map(p=>`<label>${esc(p.name)}</label><div class="stk">${Object.keys(p.items).map(id=>`<button data-add="pack:${id}" aria-label="${esc(p.items[id].name)}"><img src="${p.items[id].src}" alt="" loading="lazy"></button>`).join("")}</div>`).join("")+(window.CFY_PACKS?"":`<p class="note">Loading more stickers…</p>`)}
+window.addEventListener("cfy-packs",()=>{packPanel();render();thumbs()});
 const EMOJI="😀😂🥰😍😎🤩🥳😇🙏🙌👏💪👍❤️💖💕🔥✨⭐🌟🎉🎊🎂🎁🥂🍾💵💰💼✈️🌍🏠🚗📚🎓🎶🎤⛪✝️🕊️🌹🌸☀️🌙⚡💯✅📍⏰📢".match(/\p{Extended_Pictographic}\uFE0F?/gu);
 $("emoStk").innerHTML=EMOJI.map(e=>`<button data-emo="${e}" aria-label="Emoji ${e}">${e}</button>`).join("");
 $("emoStk").onclick=e=>{const b=e.target.closest("[data-emo]");if(b)addSticker({emoji:b.dataset.emo})};
@@ -716,7 +723,8 @@ function loadServer(){fetch(API+"/templates").then(r=>r.json()).then(d=>{server=
 server=ls.get("server",[]);
 if(!st.stickers)st.stickers=[];vv();
 syncInputs();cats();render();thumbs();loadMy();myPanel();
-(()=>{const sc=document.createElement("script");sc.src="stickers.js";sc.onload=()=>{packPanel();render();thumbs()};sc.onerror=()=>$("packStk").innerHTML='<p class="note">Couldn\'t load the Mama pack.</p>';document.head.appendChild(sc)})();loadFonts().then(()=>{render();thumbs()});loadServer();
+(()=>{const sc=document.createElement("script");sc.src="stickers.js";sc.onload=()=>{packPanel();render();thumbs()};sc.onerror=()=>{};document.head.appendChild(sc);
+ setTimeout(()=>{const s2=document.createElement("script");s2.src="packs.js";document.head.appendChild(s2)},900)})();loadFonts().then(()=>{render();thumbs()});loadServer();
 if("serviceWorker"in navigator&&location.protocol==="https:"&&!/claude|anthropic/.test(location.host))navigator.serviceWorker.register("sw.js").catch(()=>{});
 })();
 </script>
