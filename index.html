@@ -264,6 +264,7 @@ input[type=range]{width:100%;accent-color:var(--brand);height:32px}
    <button class="btn" data-how="pidgin">Turn to Pidgin</button><button class="btn" data-how="english">Plain English</button>
    <button class="btn" data-how="fix">Fix spelling</button><button class="btn dark" data-how="caption">Write a caption</button>
   </div>
+  <button class="btn full" id="aiUndo" style="margin-top:8px" hidden>↩ Return to normal</button>
   <div class="cap" id="capBox" hidden></div>
   <button class="btn full" id="capCopy" style="margin-top:8px" hidden>Copy caption</button>
   <p class="note">AI changes the message text. You can still edit it after.</p>
@@ -638,7 +639,7 @@ async function makeChar(){const text=$("charAsk").value.trim();if(!text)return t
 function stylePanel(){const v=ls.get("cstyle","cartoon");$("charStyle").querySelectorAll("[data-s]").forEach(b=>b.classList.toggle("on",b.dataset.s===v))}
 $("charStyle").onclick=e=>{const b=e.target.closest("[data-s]");if(!b)return;ls.set("cstyle",b.dataset.s);stylePanel()};stylePanel();
 $("charGo").onclick=makeChar;$("charAsk").onkeydown=e=>{if(e.key==="Enter")makeChar()};
-$("charMic").onclick=()=>listen($("charMic"),$("charAsk"),t=>{$("charAsk").value=t;makeChar()});
+$("charMic").onclick=()=>longListen($("charMic"),$("charAsk"),t=>{$("charAsk").value=t;makeChar()},on=>on&&toast("Listening… tap the mic when you're done",2500));
 $("bulletBtn").onclick=()=>{const b=$("tBody");b.value=(b.value.replace(/\s+$/,"")+(b.value.trim()?"\n":"")+"• ");st.body=b.value;b.focus();changed()};
 
 function render(t){const[W,H]=SIZE[st.size];const scale=Math.min(2,(window.devicePixelRatio||1))*Math.min(1,520/W);view.width=Math.round(W*scale);view.height=Math.round(H*scale);vc.setTransform(scale,0,0,scale,0,0);draw(vc,W,H,st,{sel,t:(st.fx&&st.fx!=="none")?(t==null?1e6:t):null})}
@@ -665,10 +666,10 @@ let delArm=null;function confirmDel(id){if(delArm!==id){delArm=id;toast("Tap × 
 
 // ---------- panels ----------
 $("tabs").onclick=e=>{const b=e.target.closest("[data-t]");if(!b)return;document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("on",x===b));document.querySelectorAll(".panel").forEach(p=>p.hidden=p.dataset.p!==b.dataset.t);vv();const pn=document.querySelector(`.panel[data-p="${b.dataset.t}"]`);if(pn&&pn.getBoundingClientRect().top>innerHeight-160)scrollTo({top:scrollY+pn.getBoundingClientRect().top-$("dock").offsetHeight-8,behavior:"smooth"})};
-for(const[id,k]of[["tTitle","title"],["tBody","body"],["tSign","sign"]])$(id).oninput=e=>{st[k]=e.target.value;changed()};
+for(const[id,k]of[["tTitle","title"],["tBody","body"],["tSign","sign"]])$(id).oninput=e=>{st[k]=e.target.value;if(k==="body"&&typeof aiOrig!=="undefined"){aiOrig=null;$("aiUndo").hidden=true}changed()};
 function seg(id,val,fn){const el=$(id);el.querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.v===String(val)));el.onclick=e=>{const b=e.target.closest("[data-v]");if(!b)return;el.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));fn(b.dataset.v)}}
 const FK={t:["tf","ts"],b:["bf","bs"],s:["sf","ss"]};
-function syncInputs(){$("tTitle").value=st.title||"";$("tBody").value=st.body||"";$("tSign").value=st.sign||"";
+function syncInputs(){if(typeof aiOrig!=="undefined"&&aiOrig!=null){aiOrig=null;$("aiUndo").hidden=true}$("tTitle").value=st.title||"";$("tBody").value=st.body||"";$("tSign").value=st.sign||"";
  seg("alignSeg",st.al||"center",v=>{st.al=v;changed()});
  seg("sizeSeg",st.size,v=>{st.size=v;changed()});
  seg("caseSeg",st.tup?1:0,v=>{st.tup=+v;changed()});
@@ -705,9 +706,11 @@ $("fxGrid").onclick=e=>{const b=e.target.closest("[data-fx]");if(!b)return;st.fx
 
 // ---------- AI help ----------
 async function post(path,body){const r=await fetch(API+path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});const d=await r.json().catch(()=>({error:"Server error"}));if(!r.ok){const er=new Error(d.error||"Server error");er.status=r.status;throw er}return d}
-document.querySelector('[data-p="ai"]').onclick=async e=>{const b=e.target.closest("[data-how]");if(!b)return;const how=b.dataset.how,text=how==="caption"?[st.title,st.body,st.sign].filter(Boolean).join("\n"):st.body;
+let aiOrig=null;
+$("aiUndo").onclick=()=>{if(aiOrig==null)return;st.body=aiOrig;$("tBody").value=aiOrig;aiOrig=null;$("aiUndo").hidden=true;changed();toast("Back to your original words")};
+document.querySelector('[data-p="ai"]').onclick=async e=>{if(e.target.id==="aiUndo")return;const b=e.target.closest("[data-how]");if(!b)return;const how=b.dataset.how,text=how==="caption"?[st.title,st.body,st.sign].filter(Boolean).join("\n"):st.body;
  if(!text.trim())return toast("Write a message first");const old=b.textContent;b.textContent="Working…";b.disabled=true;
- try{const d=await post("/rewrite",{text,how});if(how==="caption"){$("capBox").textContent=d.text;$("capBox").hidden=false;$("capCopy").hidden=false}else if(d.text){st.body=d.text;$("tBody").value=d.text;changed();toast("Message updated")}}
+ try{const d=await post("/rewrite",{text,how});if(how==="caption"){$("capBox").textContent=d.text;$("capBox").hidden=false;$("capCopy").hidden=false}else if(d.text){if(aiOrig==null)aiOrig=st.body;st.body=d.text;$("tBody").value=d.text;$("aiUndo").hidden=false;changed();toast("Message updated. Not happy? Tap Return to normal.")}}
  catch(err){toast(err.message==="Failed to fetch"?"No connection to the Creativfy server":err.message)}finally{b.textContent=old;b.disabled=false}};
 $("capCopy").onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText($("capBox").textContent).then(()=>toast("Caption copied. Paste it when you post."),()=>toast("Copy it by holding the text"))};
 
@@ -778,6 +781,7 @@ async function simpleCreate(text){
  status(viaAI?"Done! Change anything you like, then share.":"Made with the closest template (AI is offline). Edit the words below.",!viaAI);
  document.querySelector('.tab[data-t="text"]').click();scrollTo({top:0,behavior:"smooth"})}
 $("goBtn").onclick=()=>create($("ask").value);
+$("ask").addEventListener("input",()=>{if(lng&&document.activeElement===$("ask"))lng.cancel()});
 $("ask").onkeydown=e=>{if(e.key==="Enter")create($("ask").value)};
 
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null,heard="",recOn=false;
@@ -790,16 +794,31 @@ function listen(btn,input,done){if(!SR)return toast("Voice isn't supported in th
  rec.onend=()=>{recOn=false;btn.classList.remove("on");if(heard.trim())done(heard.trim())};
  try{rec.start()}catch(e){toast("Couldn't start the microphone.")}}
 function stopRec(){if(rec){try{rec.stop()}catch(e){}}}
-$("mic").onclick=()=>{if(!SR)return status("Voice isn't supported in this browser. Type it instead, or open in Chrome.",true);
- if(recOn)return stopRec();
- heard="";rec=new SR();rec.lang=ls.get("srlang","en-NG");rec.interimResults=true;rec.continuous=false;rec.maxAlternatives=1;
- rec.onstart=()=>{recOn=true;$("mic").classList.add("on");status("Listening… say what you want to create. Tap the mic again when done.")};
- rec.onresult=e=>{let s="";for(let i=0;i<e.results.length;i++)s+=e.results[i][0].transcript;heard=s;$("ask").value=s};
- rec.onerror=e=>{const m={"not-allowed":"Allow the microphone for this site, then try again.","no-speech":"I didn't hear anything. Tap the mic and speak.","network":"Voice needs internet. Check your connection.","language-not-supported":""}[e.error];
-  if(e.error==="language-not-supported"){const next={"en-NG":"en-GB","en-GB":"en-US"}[rec.lang];if(next){ls.set("srlang",next);recOn=false;setTimeout(()=>$("mic").click(),200);return}}
-  if(m)status(m,true)};
- rec.onend=()=>{recOn=false;$("mic").classList.remove("on");if(heard.trim())create(heard);else if(!$("status").classList.contains("err"))status("")};
- try{rec.start()}catch(e){status("Couldn't start the microphone. Try again.",true)}};
+// Patient listening: people can pause and think. Phones stop listening after a short silence,
+// so we quietly start again and add the new words, until the person taps "done" or goes quiet for a while.
+const QUIET_MS=7000,NOTHING_MS=12000;
+let lng=null;
+function longListen(btn,input,done,onState){
+ if(!SR)return status("Voice isn't supported in this browser. Type it instead, or open in Chrome.",true);
+ if(lng){lng.finish();return}
+ const L=lng={text:"",session:"",interim:"",active:true,last:Date.now(),started:Date.now(),timer:0,r:null};
+ const show=()=>{const t=(L.text+" "+L.session+" "+L.interim).replace(/\s+/g," ").trim();input.value=t;input.scrollLeft=input.scrollWidth;return t};
+ L.finish=(auto)=>{if(!L.active)return;L.active=false;clearInterval(L.timer);try{L.r&&L.r.stop()}catch(e){}L.text=(L.text+" "+L.session).trim();const t=show();lng=null;btn.classList.remove("on");onState&&onState(false);
+  if(t)done(t);else status(auto?"I didn't hear anything. Tap the mic and speak.":"",!!auto)};
+ L.cancel=()=>{L.active=false;clearInterval(L.timer);try{L.r&&L.r.abort()}catch(e){}lng=null;btn.classList.remove("on");onState&&onState(false)};
+ const startOne=()=>{if(!L.active)return;const r=L.r=new SR();r.lang=ls.get("srlang","en-NG");r.interimResults=true;r.continuous=true;r.maxAlternatives=1;
+  r.onresult=e=>{let fin="",inter="";for(let i=0;i<e.results.length;i++){const tx=e.results[i][0].transcript.trim();if(!tx)continue;
+    if(e.results[i].isFinal){if(fin&&tx.toLowerCase().startsWith(fin.toLowerCase()))fin=tx;else if(!fin.toLowerCase().endsWith(tx.toLowerCase()))fin=(fin+" "+tx).trim()}else inter=tx}
+   L.session=fin;L.interim=inter;L.last=Date.now();show()};
+  r.onerror=e=>{if(e.error==="language-not-supported"){const next={"en-NG":"en-GB","en-GB":"en-US"}[r.lang];if(next){ls.set("srlang",next);return}}
+   if(e.error==="not-allowed"||e.error==="service-not-allowed"){L.cancel();status("Allow the microphone for this site, then try again.",true)}
+   else if(e.error==="network"){L.cancel();status("Voice needs internet. Check your connection.",true)}};
+  r.onend=()=>{L.text=(L.text+" "+L.session).trim();L.session="";L.interim="";show();if(L.active)setTimeout(startOne,120)};
+  try{r.start()}catch(e){setTimeout(startOne,300)}};
+ btn.classList.add("on");onState&&onState(true);startOne();
+ L.timer=setInterval(()=>{const heardAny=(L.text+L.session+L.interim).trim();const q=Date.now()-L.last;
+  if(heardAny&&q>QUIET_MS)L.finish(true);else if(!heardAny&&Date.now()-L.started>NOTHING_MS)L.finish(true)},500)}
+$("mic").onclick=()=>longListen($("mic"),$("ask"),t=>create(t),on=>{if(on){$("ask").value="";status("I'm listening… take your time. Tap the mic when you're done.")}else if(!$("status").classList.contains("err"))status("")});
 
 // ---------- save, share, download ----------
 function fileName(){return"creativfy-"+(st.title||"design").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,30)+".png"}
