@@ -37,6 +37,15 @@ header{display:flex;align-items:center;justify-content:space-between;padding:8px
 .mic.on{animation:pulse 1s ease-in-out infinite}@keyframes pulse{50%{transform:scale(1.08);box-shadow:0 0 0 8px rgba(241,7,163,.18)}}
 .voice input{flex:1;min-width:0;border:0;background:none;padding:8px 4px;font-size:15px;outline:none}
 .go{flex:none;background:var(--ink);color:#fff;font-weight:600;padding:0 14px}
+.ref{flex:none;width:44px;display:grid;place-items:center;color:var(--mut)}.ref svg{width:24px;height:24px}
+.ref.on{color:var(--brand)}
+.dchat{margin:-4px 14px 8px;display:flex;align-items:center;gap:8px}
+.bub{flex:1;min-width:0;background:#f3eff9;border-radius:14px 14px 14px 4px;padding:8px 12px;font-size:14px;line-height:1.35}
+.bub b{color:var(--brand)}
+.refchip{flex:none;position:relative}.refchip img{width:44px;height:44px;object-fit:cover;border-radius:10px;display:block;border:2px solid var(--brand)}
+.refchip button{position:absolute;top:-8px;right:-8px;width:22px;height:22px;min-height:22px;border-radius:50%;background:var(--ink);color:#fff;font-size:13px;padding:0}
+.newd{flex:none;font-size:13px;font-weight:600;color:var(--brand);padding:0 6px;min-height:40px}
+body.typing .dchat{display:none}
 .status{margin:-4px 18px 8px;font-size:13px;color:var(--mut);min-height:18px}
 .status.err{color:var(--red)}
 
@@ -94,6 +103,7 @@ input[type=range]{width:100%;accent-color:var(--brand);height:32px}
 .bar .in{max-width:532px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr 1.6fr;gap:8px}
 .bar .btn{display:flex;align-items:center;justify-content:center;gap:6px}
 .bar svg{width:20px;height:20px}
+.bar .btn{white-space:nowrap;font-size:15px;padding:0 10px}
 
 .sheet{position:fixed;inset:0;background:rgba(27,21,48,.55);z-index:20;display:flex;align-items:flex-end;justify-content:center}
 .sheet .box{background:var(--bg);width:min(560px,100%);max-height:88vh;overflow:auto;border-radius:22px 22px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom))}
@@ -122,6 +132,14 @@ input[type=range]{width:100%;accent-color:var(--brand);height:32px}
 .sp-name{margin-top:18px;font:700 34px/1 Righteous,Poppins,sans-serif;letter-spacing:2px;background:linear-gradient(120deg,#a06bff,#ff4fc3);-webkit-background-clip:text;background-clip:text;color:transparent}
 .sp-by{margin-top:8px;font:600 16px Poppins,sans-serif;color:#e9e2ff;letter-spacing:1px;animation:spIn .7s .35s ease-out both}
 .sp-foot{position:absolute;bottom:calc(24px + env(safe-area-inset-bottom));font:12px Poppins,sans-serif;color:#8d84a8}
+.fxg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.fxg button{border:2px solid var(--line);background:#fff;font-weight:700;font-size:15px;padding:8px;min-height:56px;text-align:left}
+.fxg button small{display:block;font-weight:400;font-size:12px;color:var(--mut)}
+.fxg button.on{border-color:var(--brand);background:#f6f0ff}
+.chips.sty{padding:0 0 8px}
+.vidbox{text-align:center;padding:10px 0}
+.vidbar{height:10px;background:#eee;border-radius:99px;overflow:hidden;margin:14px 0}
+.vidbar i{display:block;height:100%;width:0;background:var(--grad)}
 .toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:30;max-width:90vw;text-align:center}
 .switch{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
 .switch input{width:22px;height:22px;accent-color:var(--brand)}
@@ -144,13 +162,20 @@ input[type=range]{width:100%;accent-color:var(--brand);height:32px}
 
  <div class="voice">
   <button class="mic" id="mic" aria-label="Speak your design"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
-  <input id="ask" type="text" placeholder="Speak or type: “Sunday blessing for my choir, Status size”" enterkeyhint="go" aria-label="Describe your design">
-  <button class="go" id="goBtn">Create</button>
+  <input id="ask" type="text" placeholder="Describe your design… e.g. gold wedding thank-you card for Status" enterkeyhint="go" aria-label="Describe your design or a change">
+  <button class="ref" id="refBtn" aria-label="Add a reference picture"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M21 17l-5-5-6 6"/></svg></button>
+  <button class="go" id="goBtn">Go</button>
+ </div>
+ <input type="file" id="refFile" accept="image/*" hidden>
+ <div class="dchat" id="dchat" hidden>
+  <span class="refchip" id="refChip" hidden><img id="refImg" alt="Reference"><button id="refX" aria-label="Remove reference">×</button></span>
+  <div class="bub" id="aiSay"></div>
+  <button class="newd" id="newDesign">New design</button>
  </div>
  <div class="status" id="status" role="status"></div>
 
  <div class="tabs" role="tablist" id="tabs">
-  <button class="tab on" data-t="tpl">Templates</button><button class="tab" data-t="text">Text</button><button class="tab" data-t="stk">Stickers</button><button class="tab" data-t="font">Fonts</button><button class="tab" data-t="color">Colours</button><button class="tab" data-t="bg">Background</button><button class="tab" data-t="size">Size</button><button class="tab" data-t="ai">AI help</button>
+  <button class="tab on" data-t="tpl">Templates</button><button class="tab" data-t="text">Text</button><button class="tab" data-t="stk">Stickers</button><button class="tab" data-t="font">Fonts</button><button class="tab" data-t="color">Colours</button><button class="tab" data-t="bg">Background</button><button class="tab" data-t="size">Size</button><button class="tab" data-t="fx">Animate</button><button class="tab" data-t="ai">AI help</button>
  </div>
  </div>
 
@@ -178,6 +203,7 @@ input[type=range]{width:100%;accent-color:var(--brand);height:32px}
   </div>
   <label for="charAsk">Make a character with AI</label>
   <div class="mk"><input type="text" id="charAsk" maxlength="300" placeholder="e.g. smiling woman in sunglasses, chin on her hands" style="border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:16px"><button class="mic" id="charMic" aria-label="Speak the character"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></div>
+  <div class="chips sty" id="charStyle"><button class="chip" data-s="cartoon">Cartoon</button><button class="chip" data-s="sketch">Pencil sketch</button><button class="chip" data-s="ink">Line art</button><button class="chip" data-s="watercolor">Watercolour</button><button class="chip" data-s="clay">3D clay</button></div>
   <button class="btn pri full" id="charGo">Make character</button>
   <p class="note" id="charNote" style="margin-bottom:14px">Takes about 10 seconds. It goes into My stickers so you can use it again.</p>
   <label>My stickers</label><div class="stk" id="myStk"></div>
@@ -202,6 +228,9 @@ input[type=range]{width:100%;accent-color:var(--brand);height:32px}
   <div class="grads" id="grads"></div>
   <div class="row" style="margin-top:12px"><button class="btn dark" id="photoBtn">Use a photo</button><button class="btn" id="noPhoto" hidden>Remove photo</button><input type="file" id="photo" accept="image/*" hidden></div>
   <div class="f" id="dimWrap" style="margin-top:12px" hidden><label for="dim">Darken photo so text is clear</label><input id="dim" type="range" min="0" max="80" step="5"></div>
+  <label for="bgAsk" style="margin-top:12px">Paint a background with AI</label>
+  <div class="mk"><input type="text" id="bgAsk" maxlength="300" placeholder="e.g. gold Ankara pattern, soft watercolour flowers" style="border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:16px"><button class="btn dark" id="bgGo">Paint</button></div>
+  <button class="btn full" id="bgDel" hidden>Remove AI background</button>
   <div class="switch"><span>Shapes and patterns</span><input type="checkbox" id="decoOn" checked></div>
   <button class="btn full" id="resetStyle" style="margin-top:12px">Back to template look</button>
  </div>
@@ -209,6 +238,23 @@ input[type=range]{width:100%;accent-color:var(--brand);height:32px}
  <div class="panel" data-p="size" hidden>
   <div class="seg" id="sizeSeg"><button data-v="square">Post<br><small>Square</small></button><button data-v="story">Status / Story<br><small>Tall</small></button><button data-v="wide">X / Twitter<br><small>Wide</small></button></div>
   <p class="note">Post fits Instagram and Facebook feeds. Status / Story fills the whole phone screen on WhatsApp, Instagram and Facebook.</p>
+ </div>
+
+ <div class="panel" data-p="fx" hidden>
+  <label>Word animation</label>
+  <div class="fxg" id="fxGrid">
+   <button data-fx="none">None<small>Still picture</small></button>
+   <button data-fx="type">Typewriter<small>Letter by letter</small></button>
+   <button data-fx="fade">Fade up<small>Word by word</small></button>
+   <button data-fx="pop">Pop<small>Words bounce in</small></button>
+   <button data-fx="slide">Slide in<small>From the left</small></button>
+   <button data-fx="wave">Wave<small>Words dance</small></button>
+   <button data-fx="glow">Glow<small>Soft pulsing light</small></button>
+  </div>
+  <label style="margin-top:12px">Speed</label>
+  <div class="seg" id="speedSeg"><button data-v="0.6">Slow</button><button data-v="1">Normal</button><button data-v="1.6">Fast</button></div>
+  <p class="note" id="fxNote">With an animation on, Share and Download make a short video for WhatsApp Status, Instagram Reels and TikTok. Stickers pop in too.</p>
+  <button class="btn full" id="picInstead" style="margin-top:6px">Share as a still picture instead</button>
  </div>
 
  <div class="panel" data-p="ai" hidden>
@@ -288,7 +334,7 @@ const BUILT=[
  T("onmyway","\"I'm on my way\"","Pidgin",{bg:{type:"solid",c:["#fff3e0"]},deco:"none",ac:"#e65100",tf:"Baloo 2",bf:"Baloo 2",sf:"Baloo 2",tc:"#1d1d1d",bc:"#1d1d1d",sc:"#e65100",tb:"split",stickers:[{src:"pack:side_eye",x:.24,y:.64,w:.66}]},"Me when dem say \"I dey come\" 🙄","• 1 hour later\n• 2 hours later\n• Still \"I dey come\"","#NaijaTime"),
  T("condolence","Condolence","Sympathy",{bg:{type:"grad",c:["#3a3a3a","#111111"],a:180},deco:"thin",ac:"#bdbdbd",tf:"Cormorant Garamond",bf:"Lora",sf:"Lora",tc:"#ffffff",bc:"#dddddd",sc:"#bdbdbd"},"Rest in peace","Gone from our sight, but never from our hearts.","")
 ];
-const STYLE_KEYS=["bg","deco","ac","panel","tf","bf","sf","tc","bc","sc","tup","bb","tl","al","tb","stickers","lay","frame"];
+const STYLE_KEYS=["bg","deco","ac","panel","tf","bf","sf","tc","bc","sc","tup","bb","tl","al","tb","stickers","lay","frame","bgimg","bgdim"];
 const KEYWORDS={grad:"graduation graduate convocation",invite:"invite invitation owambe party",prayfor:"pray praying prayer for you",chat:"chat whatsapp message text dm",event:"event programme flyer service party invitation",salesflyer:"sale flyer discount offer",news:"news breaking headline gist",sticky:"note reminder sticky todo",countdown:"countdown days to go",celebrant:"birthday photo celebrant",memory:"memory remembrance late",polaroid:"photo memories picture",wishes:"wish wishes list new year 2027",gold:"blessing prayer church sunday god grace",sunrise:"morning motivation inspire monday",notice:"notice alert reminder meeting closed",minimal:"quote thought simple",naija:"pidgin naija wetin abeg dey",birthday:"birthday celebrat congrat",word:"bible verse scripture word devotion psalm",sale:"sale discount price promo buy",love:"love wedding anniversary romance",night:"night sleep rest",announce:"announce event invitation programme service",condolence:"condolence rip rest sympathy death",ankara:"african culture traditional ankara",choir:"choir music rehearsal praise worship sing"};
 
 let server=[];
@@ -310,6 +356,8 @@ function rgba(hex,a){const h=hex.replace("#","");const n=parseInt(h.length===3?h
 function paintBg(c,W,H,s){
  const p=s.photo&&s.lay!=="photo"&&img(s.photo);
  if(p&&p.complete&&p.naturalWidth){const r=Math.max(W/p.naturalWidth,H/p.naturalHeight),w=p.naturalWidth*r,h=p.naturalHeight*r;c.drawImage(p,(W-w)/2,(H-h)/2,w,h);c.fillStyle=`rgba(0,0,0,${(s.dim||0)/100})`;c.fillRect(0,0,W,H);return}
+ const g=s.bgimg&&img(s.bgimg);
+ if(g&&g.complete&&g.naturalWidth){const r=Math.max(W/g.naturalWidth,H/g.naturalHeight),w=g.naturalWidth*r,h=g.naturalHeight*r;c.drawImage(g,(W-w)/2,(H-h)/2,w,h);c.fillStyle=isLight(s.tc)?`rgba(0,0,0,${s.bgdim??.42})`:`rgba(255,255,255,${s.bgdim??.5})`;c.fillRect(0,0,W,H);return}
  const b=s.bg||{type:"solid",c:["#222"]};
  if(b.type==="grad"){const a=(b.a||180)*Math.PI/180,dx=Math.sin(a),dy=-Math.cos(a),L=Math.abs(W*dx)+Math.abs(H*dy);const g=c.createLinearGradient(W/2-dx*L/2,H/2-dy*L/2,W/2+dx*L/2,H/2+dy*L/2);b.c.forEach((col,i)=>g.addColorStop(i/(b.c.length-1),col));c.fillStyle=g}else c.fillStyle=b.c[0];
  c.fillRect(0,0,W,H)}
@@ -345,6 +393,38 @@ const BUL=/^\s*[•\-*·]\s+/;
 function wrapB(c,text,maxW,px){const out=[];for(const para of String(text||"").split("\n")){if(BUL.test(para)){const ind=px*.9;const ls=wrap(c,para.replace(BUL,""),maxW-ind);ls.forEach((l,i)=>out.push({t:l,b:i===0,ind}))}else wrap(c,para,maxW).forEach(l=>out.push({t:l}))}return out}
 function wrap(c,text,maxW){const out=[];for(const para of String(text||"").split("\n")){const words=para.split(/\s+/).filter(Boolean);if(!words.length){out.push("");continue}let line="";for(const w of words){const t=line?line+" "+w:w;if(c.measureText(t).width>maxW&&line){out.push(line);line=w}else line=t}out.push(line)}return out}
 const fontStr=(fam,px,bold)=>`${bold&&BOLD.has(fam)?"700 ":""}${px}px "${fam}",Poppins,sans-serif`;
+
+// ---------- word animations ----------
+const CPS=18,WD=.14,DUR=.45;
+const easeOut=k=>1-Math.pow(1-k,3),backOut=k=>{const c1=1.70158,c3=c1+1;return 1+c3*Math.pow(k-1,3)+c1*Math.pow(k-1,2)};
+function fxWrap(c,fx,t,cnt,ac){
+ const orig=CanvasRenderingContext2D.prototype.fillText;
+ c.fillText=function(str,x,y){str=String(str);if(!str.trim())return;
+  const px=+((/([\d.]+)px/.exec(c.font)||[0,20])[1]),al=c.textAlign,tb=c.textBaseline,W0=c.measureText(str).width;
+  const left=al==="center"?x-W0/2:(al==="right"||al==="end")?x-W0:x,top=tb==="top"?y:tb==="middle"?y-px*.5:tb==="bottom"?y-px:y-px*.8;
+  c.textAlign="left";
+  try{
+   if(fx==="type"){const st0=cnt.chars;cnt.chars+=str.length;const n=Math.floor(t*CPS)-st0;
+    if(n>0){const sub=str.slice(0,n);orig.call(c,sub,left,y);if(n<str.length&&Math.floor(t*3)%2===0){c.fillRect(left+c.measureText(sub).width+px*.06,top+px*.08,Math.max(2,px*.07),px*.95)}}
+    else if(n===0&&Math.floor(t*3)%2===0)c.fillRect(left,top+px*.08,Math.max(2,px*.07),px*.95)}
+   else if(fx==="glow"){cnt.words++;const sb=c.shadowBlur,sc=c.shadowColor;c.shadowColor=isLight(c.fillStyle)?c.fillStyle:(ac&&isLight(ac)?ac:"#ffffff");c.shadowBlur=px*(.25+.25*Math.sin(t*4));orig.call(c,str,left,y);c.shadowColor="transparent";orig.call(c,str,left,y);c.shadowBlur=sb;c.shadowColor=sc}
+   else{let xx=left;for(const part of str.split(/(\s+)/)){const pw=c.measureText(part).width;
+    if(part.trim()){const i=cnt.words++;const k=fx==="wave"?1:Math.max(0,Math.min(1,(t-i*WD)/DUR));
+     if(k>0){c.save();const a0=c.globalAlpha;
+      if(fx==="fade"){c.globalAlpha=a0*k;orig.call(c,part,xx,y+(1-easeOut(k))*px*.6)}
+      else if(fx==="pop"){const sc=Math.max(.01,backOut(k)),cx=xx+pw/2,cy=top+px*.5;c.translate(cx,cy);c.scale(sc,sc);c.globalAlpha=a0*Math.min(1,k*3);orig.call(c,part,-pw/2,y-cy)}
+      else if(fx==="slide"){c.globalAlpha=a0*k;orig.call(c,part,xx-(1-easeOut(k))*px*3,y)}
+      else if(fx==="wave"){orig.call(c,part,xx,y+Math.sin(t*5-i*.7)*px*.13)}
+      c.restore()}}
+    xx+=pw}}
+  }finally{c.textAlign=al}};
+ return()=>{delete c.fillText}}
+// how long the words take to appear, in animation seconds
+function animTotal(){const cnt={chars:0,words:0},[W,H]=SIZE[st.size],c=document.createElement("canvas");c.width=W/4;c.height=H/4;const x=c.getContext("2d");x.scale(.25,.25);const m=mark;mark=false;try{draw(x,W,H,st,{t:1e6,cnt})}finally{mark=m}
+ if(st.fx==="type")return cnt.chars/CPS;if(st.fx==="glow"||st.fx==="wave")return 3.2;return Math.max(1,(cnt.words-1)*WD+DUR)}
+let animRAF=0,animT0=0,animLen=3;
+function animate(){cancelAnimationFrame(animRAF);if(!st.fx||st.fx==="none"){render();return}animLen=animTotal();animT0=performance.now();
+ const step=now=>{let t=(now-animT0)/1000*(st.speed||1);if(t>animLen+1.6){animT0=now;t=0;animLen=animTotal()}render(t);animRAF=requestAnimationFrame(step)};animRAF=requestAnimationFrame(step)}
 
 // text block: heading, message (with bullets) and name, fitted into a box
 function textBlock(c,s,S,bx,by,bw,bh,o={}){
@@ -471,6 +551,7 @@ function layCount(c,W,H,s,S){
 function draw(c,W,H,s,opt={}){
  c.clearRect(0,0,W,H);paintBg(c,W,H,s);
  const S0=Math.min(W,H),L=s.lay||"";let box=paintDeco(c,W,H,s,S0);const S=H/W>1.4?S0*1.18:S0;
+ const unfx=opt.t!=null&&s.fx&&s.fx!=="none"?fxWrap(c,s.fx,opt.t,opt.cnt||{chars:0,words:0},s.ac):null;
  if(L==="chat")layChat(c,W,H,s,S);
  else if(L==="news")layNews(c,W,H,s,S);
  else if(L==="flyer")layFlyer(c,W,H,s,S);
@@ -482,6 +563,7 @@ function draw(c,W,H,s,opt={}){
   let [bx,by,bw,bh]=box?[box[0]+S*.05,box[1]+S*.05,box[2]-S*.1,box[3]-S*.1]:[pad,pad+(s.deco==="stripes"?S*.05:0),W-pad*2,H-pad*2-(s.deco==="stripes"?S*.1:0)];
   if(s.deco==="quotes"&&s.decoOn&&!box){by+=S*.08;bh-=S*.08}
   textBlock(c,s,S,bx,by,bw,bh,{shadow:!!s.photo})}
+ if(unfx)unfx();
  paintStickers(c,W,H,s,S0,opt);
  if(mark){c.globalAlpha=.55;c.fillStyle=((s.photo&&L!=="photo")||isDark(s))?"#fff":"#000";c.font=`600 ${S0*.022}px Poppins,sans-serif`;c.textAlign="right";c.textBaseline="bottom";const inset=s.decoOn&&["frame","thin","stripes"].includes(s.deco)?S0*.075:S0*.022;c.fillText("Made with Creativfy · IniArt™",W-S0*(inset>S0*.03?.09:.03),H-inset);c.globalAlpha=1}
 }
@@ -493,6 +575,7 @@ let sel=-1,my={};let PACKALL=null;const PACK=()=>{if(PACKALL)return PACKALL;cons
 function stkSrc(k){if(!k)return null;if(k.startsWith("pack:"))return(PACK()[k.slice(5)]||{}).src||null;if(k.startsWith("my:"))return my[k.slice(3)]||null;return k}
 function stkBox(t,W,H,S){if(t.emoji){const z=t.w*S;return[t.x*W-z/2,t.y*H-z/2,z,z]}const i=img(stkSrc(t.src));const r=i&&i.naturalWidth?i.naturalHeight/i.naturalWidth:1;const z=t.w*S,w=r>1?z/r:z,h=r>1?z:z*r;return[t.x*W-w/2,t.y*H-h/2,w,h]}
 function paintStickers(c,W,H,s,S,opt){(s.stickers||[]).forEach((t,i)=>{const[x,y,w,h]=stkBox(t,W,H,S);c.save();
+ if(opt.t!=null&&s.fx&&s.fx!=="none"){const k=Math.max(0,Math.min(1,(opt.t-.15*i)/.6));if(k<=0){c.restore();return}const sc=Math.max(.01,backOut(k));c.translate(x+w/2,y+h/2);c.scale(sc,sc);c.translate(-(x+w/2),-(y+h/2));c.globalAlpha=Math.min(1,k*2.5)}
  if(t.emoji){c.translate(x+w/2,y+h/2);if(t.flip)c.scale(-1,1);c.font=`${w*.86}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;c.textAlign="center";c.textBaseline="middle";c.fillText(t.emoji,0,h*.04)}
  else{const im=img(stkSrc(t.src));if(im&&im.complete&&im.naturalWidth){c.translate(x+w/2,y+h/2);if(t.flip)c.scale(-1,1);c.drawImage(im,-w/2,-h/2,w,h)}}
  c.restore();
@@ -549,15 +632,17 @@ function cutout(src){return new Promise((res,rej)=>{const i=new Image();i.onload
  let u=o.toDataURL("image/webp",.85);if(!u.startsWith("data:image/webp"))u=o.toDataURL("image/png");res(u)};i.onerror=()=>rej(new Error("The picture didn't load. Try again."));i.src=src})}
 async function makeChar(){const text=$("charAsk").value.trim();if(!text)return toast("Describe the character first");
  const btn=$("charGo");btn.disabled=true;$("charNote").innerHTML='<span class="making"><span class="spin"></span>Drawing your character…</span>';
- try{const d=await post("/character",{text});const cut=await cutout(d.image);const id="c"+Date.now();await DB.put({id,src:cut,at:Date.now(),text}).catch(()=>{});my={[id]:cut,...my};myPanel();addSticker({src:"my:"+id});
+ try{const d=await post("/character",{text,style:ls.get("cstyle","cartoon")});const cut=await cutout(d.image);const id="c"+Date.now();await DB.put({id,src:cut,at:Date.now(),text}).catch(()=>{});my={[id]:cut,...my};myPanel();addSticker({src:"my:"+id});
   $("charNote").textContent="Done! Drag it into place. Not quite right? Tap Make character again for a new one."}
  catch(e){$("charNote").textContent=e.message==="Failed to fetch"?"No connection to the Creativfy server.":e.message}finally{btn.disabled=false}}
+function stylePanel(){const v=ls.get("cstyle","cartoon");$("charStyle").querySelectorAll("[data-s]").forEach(b=>b.classList.toggle("on",b.dataset.s===v))}
+$("charStyle").onclick=e=>{const b=e.target.closest("[data-s]");if(!b)return;ls.set("cstyle",b.dataset.s);stylePanel()};stylePanel();
 $("charGo").onclick=makeChar;$("charAsk").onkeydown=e=>{if(e.key==="Enter")makeChar()};
 $("charMic").onclick=()=>listen($("charMic"),$("charAsk"),t=>{$("charAsk").value=t;makeChar()});
 $("bulletBtn").onclick=()=>{const b=$("tBody");b.value=(b.value.replace(/\s+$/,"")+(b.value.trim()?"\n":"")+"• ");st.body=b.value;b.focus();changed()};
 
-function render(){const[W,H]=SIZE[st.size];const scale=Math.min(2,(window.devicePixelRatio||1))*Math.min(1,520/W);view.width=Math.round(W*scale);view.height=Math.round(H*scale);vc.setTransform(scale,0,0,scale,0,0);draw(vc,W,H,st,{sel})}
-let saveT;function changed(){render();clearTimeout(saveT);saveT=setTimeout(()=>{if(!ls.set("current",st)&&st.photo){const c={...st,photo:null};ls.set("current",c)}},400)}
+function render(t){const[W,H]=SIZE[st.size];const scale=Math.min(2,(window.devicePixelRatio||1))*Math.min(1,520/W);view.width=Math.round(W*scale);view.height=Math.round(H*scale);vc.setTransform(scale,0,0,scale,0,0);draw(vc,W,H,st,{sel,t:(st.fx&&st.fx!=="none")?(t==null?1e6:t):null})}
+let saveT;function changed(){render();clearTimeout(saveT);saveT=setTimeout(()=>{if(!ls.set("current",st)){ls.set("current",{...st,photo:null,bgimg:null})}},400)}
 function full(){const[W,H]=SIZE[st.size],c=document.createElement("canvas");c.width=W;c.height=H;draw(c.getContext("2d"),W,H,st);return c}
 
 // fonts arrive late from Google: redraw when they do
@@ -573,7 +658,7 @@ const esc=s=>String(s||"").replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&g
 $("cats").onclick=e=>{const b=e.target.closest("[data-c]");if(!b)return;cat=b.dataset.c;cats();thumbs()};
 $("strip").onclick=async e=>{const d=e.target.closest("[data-del]");if(d){e.stopPropagation();if(!confirmDel(d.dataset.del))return;return}
  const b=e.target.closest("[data-id]");if(!b)return;applyTpl(tplById(b.dataset.id),true)};
-function applyTpl(t,keepText){const ns=blank(t);ns.size=st.size;if(!ns.stickers.length&&(st.stickers||[]).length&&!(tplById(st.tpl).stickers||[]).length)ns.stickers=st.stickers;sel=-1;selUI();if(keepText&&(st.title||st.body)&&isEdited()){ns.title=st.title;ns.body=st.body;ns.sign=st.sign}st=ns;syncInputs();loadFonts().then(render);changed();thumbs()}
+function applyTpl(t,keepText){const ns=blank(t);ns.size=st.size;ns.fx=st.fx;ns.speed=st.speed;if(!ns.stickers.length&&(st.stickers||[]).length&&!(tplById(st.tpl).stickers||[]).length)ns.stickers=st.stickers;sel=-1;selUI();if(keepText&&(st.title||st.body)&&isEdited()){ns.title=st.title;ns.body=st.body;ns.sign=st.sign}st=ns;syncInputs();loadFonts().then(render);changed();thumbs()}
 function isEdited(){const t=tplById(st.tpl);return st.title!==t.title||st.body!==t.body||st.sign!==t.sign}
 let delArm=null;function confirmDel(id){if(delArm!==id){delArm=id;toast("Tap × again to delete this template for everyone");setTimeout(()=>delArm=null,3000);return false}
  delArm=null;fetch(API+"/admin/template/"+id,{method:"DELETE",headers:{"X-Pin":adminPin}}).then(r=>r.json()).then(d=>{if(d.ok){server=server.filter(t=>t.id!==id);cats();thumbs();toast("Template deleted")}else toast(d.error||"Could not delete")}).catch(()=>toast("No connection"));return true}
@@ -589,7 +674,7 @@ function syncInputs(){$("tTitle").value=st.title||"";$("tBody").value=st.body||"
  seg("caseSeg",st.tup?1:0,v=>{st.tup=+v;changed()});
  seg("fontFor",fontFor,v=>{fontFor=v;fontPanel()});
  seg("colFor",colFor,v=>{colFor=v;colorPanel()});
- fontPanel();colorPanel();bgPanel()}
+ fontPanel();colorPanel();bgPanel();if($("fxGrid"))fxPanel()}
 function fontPanel(){const[fk,sk]=FK[fontFor];$("fonts").innerHTML=FONTS.map(([f,d])=>`<button class="${st[fk]===f?"on":""}" data-f="${f}" style="font-family:'${f}',sans-serif">Aa ${f}<small>${d}</small></button>`).join("");$("fsize").value=st[sk]||100}
 $("fonts").onclick=e=>{const b=e.target.closest("[data-f]");if(!b)return;st[FK[fontFor][0]]=b.dataset.f;fontPanel();document.fonts?document.fonts.load(`700 40px "${b.dataset.f}"`).then(changed,changed):changed()};
 $("fsize").oninput=e=>{st[FK[fontFor][1]]=+e.target.value;changed()};
@@ -599,7 +684,7 @@ function colorPanel(){const cur=(st[colFor]||"").toLowerCase();$("swatches").inn
 $("swatches").onclick=e=>{const b=e.target.closest("[data-col]");if(!b)return;st[colFor]=b.dataset.col;colorPanel();changed()};
 const GRADS=[["#0b1d3a","#16305e"],["#ff9a3d","#ff3d77"],["#5b2a86","#b5508b"],["#008751","#00b36b"],["#0d47a1","#1e88e5"],["#0b0b1f","#232352"],["#ffe3ea","#ffb3c6"],["#3a3a3a","#111111"],["#f7f4ee"],["#ffd400"],["#d62828"],["#111111"],["#fdfcfb","#e2d1c3"],["#c471f5","#fa71cd"],["#43e97b","#38f9d7"],["#f6d365","#fda085"]];
 function bgPanel(){$("grads").innerHTML=GRADS.map((g,i)=>`<button data-g="${i}" aria-label="Background ${i+1}" style="background:${g.length>1?`linear-gradient(150deg,${g[0]},${g[1]})`:g[0]};border-color:${g[0]==="#f7f4ee"||g[0]==="#fdfcfb"?"#ddd":"transparent"}"></button>`).join("");
- $("noPhoto").hidden=!st.photo;$("dimWrap").hidden=!st.photo;$("dim").value=st.dim;$("decoOn").checked=st.decoOn!==false}
+ $("noPhoto").hidden=!st.photo;$("bgDel").hidden=!st.bgimg;$("dimWrap").hidden=!st.photo;$("dim").value=st.dim;$("decoOn").checked=st.decoOn!==false}
 $("grads").onclick=e=>{const b=e.target.closest("[data-g]");if(!b)return;const g=GRADS[+b.dataset.g];st.photo=null;st.bg=g.length>1?{type:"grad",c:[...g],a:150}:{type:"solid",c:[g[0]]};
  const dark=isDark(st);if(dark!==isDark(tplById(st.tpl))){const fg=dark?"#ffffff":"#1d1d1d";st.tc=fg;st.bc=dark?"#f1f1f1":"#333333";st.sc=fg}
  if(st.deco==="ankara")st.decoOn=false;bgPanel();colorPanel();changed()};
@@ -610,10 +695,16 @@ function isLight(hex){if(!/^#[0-9a-f]{6}$/i.test(hex||""))return false;const n=p
 $("noPhoto").onclick=()=>{const t=tplById(st.tpl);st.photo=null;for(const k of["tc","bc","sc"])st[k]=t[k];st.decoOn=true;bgPanel();changed()};
 $("dim").oninput=e=>{st.dim=+e.target.value;changed()};
 $("decoOn").onchange=e=>{st.decoOn=e.target.checked;changed()};
-$("resetStyle").onclick=()=>{const t=tplById(st.tpl);const keep={title:st.title,body:st.body,sign:st.sign,size:st.size,stickers:st.stickers};st={...blank(t),...keep};syncInputs();loadFonts().then(render);changed()};
+$("resetStyle").onclick=()=>{const t=tplById(st.tpl);const keep={title:st.title,body:st.body,sign:st.sign,size:st.size,stickers:st.stickers,fx:st.fx,speed:st.speed};st={...blank(t),...keep};syncInputs();loadFonts().then(render);changed()};
+
+// ---------- animate panel ----------
+function fxPanel(){$("fxGrid").querySelectorAll("[data-fx]").forEach(b=>b.classList.toggle("on",b.dataset.fx===(st.fx||"none")));
+ seg("speedSeg",String(st.speed||1),v=>{st.speed=+v;changed();animate()});const on=st.fx&&st.fx!=="none";$("picInstead").hidden=!on;
+ $("shareBtn").lastChild.textContent=on?"Share video":"Share";$("dlBtn").lastChild.textContent=on?"Video":"Download"}
+$("fxGrid").onclick=e=>{const b=e.target.closest("[data-fx]");if(!b)return;st.fx=b.dataset.fx;if(!st.speed)st.speed=1;fxPanel();changed();animate()};
 
 // ---------- AI help ----------
-async function post(path,body){const r=await fetch(API+path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});const d=await r.json().catch(()=>({error:"Server error"}));if(!r.ok)throw new Error(d.error||"Server error");return d}
+async function post(path,body){const r=await fetch(API+path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});const d=await r.json().catch(()=>({error:"Server error"}));if(!r.ok){const er=new Error(d.error||"Server error");er.status=r.status;throw er}return d}
 document.querySelector('[data-p="ai"]').onclick=async e=>{const b=e.target.closest("[data-how]");if(!b)return;const how=b.dataset.how,text=how==="caption"?[st.title,st.body,st.sign].filter(Boolean).join("\n"):st.body;
  if(!text.trim())return toast("Write a message first");const old=b.textContent;b.textContent="Working…";b.disabled=true;
  try{const d=await post("/rewrite",{text,how});if(how==="caption"){$("capBox").textContent=d.text;$("capBox").hidden=false;$("capCopy").hidden=false}else if(d.text){st.body=d.text;$("tBody").value=d.text;changed();toast("Message updated")}}
@@ -623,13 +714,67 @@ $("capCopy").onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText($("
 // ---------- speak or type a design ----------
 function localGuess(text){const t=text.toLowerCase();let best="minimal",sc=0;for(const[id,w]of Object.entries(KEYWORDS)){const n=w.split(" ").filter(x=>t.includes(x)).length;if(n>sc){sc=n;best=id}}
  const size=/status|story|stories|tall|reel/.test(t)?"story":/twitter|\bx\b|wide/.test(t)?"wide":null;return{template:best,size,title:"",body:text}}
-async function create(text){text=(text||"").trim();if(!text)return status("Say or type what you want first.",true);
+// ---------- AI designer: describe it, show a picture, keep talking to change it ----------
+let chat=[],ref=null;
+const LAYS=["center","split","photo","chat","flyer","news","note","count"],DECOS=["none","frame","thin","sun","stripes","dots","confetti","quotes","burst","hearts","stars","corner","notes","ankara","rule","doodle","cork","paper"],FXS=["none","type","fade","pop","slide","wave","glow"];
+const hexv=v=>typeof v==="string"&&/^#[0-9a-f]{6}$/i.test(v.trim())?v.trim():null,clamp=(a,b,v)=>Math.max(a,Math.min(b,v));
+function specOf(s){const o={size:s.size,lay:s.tb==="split"?"split":(s.lay||"center")};for(const k of["frame","bg","deco","ac","panel","tf","bf","sf","tc","bc","sc","ts","bs","ss","tup","al","title","body","sign","fx"])if(s[k]!==undefined&&s[k]!==null)o[k]=s[k];
+ o.stickers=(s.stickers||[]).map(t=>t.emoji?{emoji:t.emoji,x:+t.x.toFixed(2),y:+t.y.toFixed(2),w:+t.w.toFixed(2)}:{src:t.src,x:+t.x.toFixed(2),y:+t.y.toFixed(2),w:+t.w.toFixed(2),flip:!!t.flip});
+ if(s.photo)o.hasUserPhoto=true;if(s.bgimg)o.hasAIBackground=true;return o}
+function cleanSpec(d){const o={};if(!d||typeof d!=="object")return o;
+ if(SIZE[d.size])o.size=d.size;
+ if(LAYS.includes(d.lay)){o.lay=d.lay==="center"||d.lay==="split"?"":d.lay;o.tb=d.lay==="split"?"split":undefined}
+ if(d.frame==="circle"||d.frame==="polaroid")o.frame=d.frame;
+ if(d.bg&&Array.isArray(d.bg.c)){const c=d.bg.c.map(hexv).filter(Boolean).slice(0,3);if(c.length)o.bg=c.length>1&&d.bg.type!=="solid"?{type:"grad",c,a:isFinite(+d.bg.a)?+d.bg.a:150}:{type:"solid",c:[c[0]]}}
+ if(DECOS.includes(d.deco)){o.deco=d.deco;o.decoOn=d.deco!=="none"}
+ for(const k of["ac","panel","tc","bc","sc"])if(hexv(d[k]))o[k]=hexv(d[k]);
+ const names=FONTS.map(f=>f[0]);for(const k of["tf","bf","sf"])if(names.includes(d[k]))o[k]=d[k];
+ for(const k of["ts","bs","ss"])if(isFinite(+d[k])&&d[k]!==null&&d[k]!=="")o[k]=clamp(50,170,+d[k]);
+ if(d.tup!=null)o.tup=d.tup?1:0;if(["left","center","right"].includes(d.al))o.al=d.al;
+ for(const[k,n]of[["title",90],["body",600],["sign",40]])if(typeof d[k]==="string")o[k]=d[k].replace(/\\n/g,"\n").slice(0,n);
+ if(Array.isArray(d.stickers))o.stickers=d.stickers.filter(t=>t&&((typeof t.emoji==="string"&&t.emoji.length<=8)||(typeof t.src==="string"&&stkSrc(t.src)))).slice(0,8)
+  .map(t=>({...(t.emoji?{emoji:t.emoji}:{src:t.src}),x:clamp(0,1,isFinite(+t.x)?+t.x:.5),y:clamp(0,1,isFinite(+t.y)?+t.y:.6),w:clamp(.05,1.4,isFinite(+t.w)?+t.w:.5),flip:!!t.flip}));
+ if(FXS.includes(d.fx))o.fx=d.fx;return o}
+function catalog(){const p=PACK();return Object.keys(p).map(k=>`pack:${k} (${p[k].name})`).join(", ")}
+function palette(im){const c=document.createElement("canvas");c.width=c.height=48;const x=c.getContext("2d");x.drawImage(im,0,0,48,48);const d=x.getImageData(0,0,48,48).data,px=[];
+ for(let i=0;i<d.length;i+=4)px.push([d[i],d[i+1],d[i+2]]);let cs=[0,1,2,3,4].map(i=>px[Math.floor((i+.5)*px.length/5)].slice()),cnt;
+ for(let it=0;it<8;it++){const sum=cs.map(()=>[0,0,0,0]);for(const p of px){let bi=0,bd=1e9;cs.forEach((q,j)=>{const dd=(p[0]-q[0])**2+(p[1]-q[1])**2+(p[2]-q[2])**2;if(dd<bd){bd=dd;bi=j}});const s=sum[bi];s[0]+=p[0];s[1]+=p[1];s[2]+=p[2];s[3]++}
+  cs=sum.map((s,j)=>s[3]?[s[0]/s[3],s[1]/s[3],s[2]/s[3]]:cs[j]);cnt=sum.map(s=>s[3])}
+ return cs.map((q,j)=>[q,cnt[j]]).sort((a,b)=>b[1]-a[1]).map(([q])=>"#"+q.map(v=>Math.round(v).toString(16).padStart(2,"0")).join(""))}
+function refUI(){$("refChip").hidden=!ref;$("refBtn").classList.toggle("on",!!ref);if(ref)$("refImg").src=ref.img;$("dchat").hidden=!ref&&!chat.length}
+$("refBtn").onclick=()=>$("refFile").click();
+$("refFile").onchange=e=>{const f=e.target.files[0];e.target.value="";if(!f)return;const r=new FileReader();r.onload=()=>{const i=new Image();i.onload=()=>{const k=Math.min(1,640/Math.max(i.width,i.height)),c=document.createElement("canvas");c.width=Math.round(i.width*k);c.height=Math.round(i.height*k);c.getContext("2d").drawImage(i,0,0,c.width,c.height);
+  ref={img:c.toDataURL("image/jpeg",.8),palette:palette(i),tall:i.height/i.width>1.35,wide:i.width/i.height>1.4};refUI();$("aiSay").innerHTML="<b>Got your picture.</b> Now tell me what to make with it.";$("dchat").hidden=false;$("ask").focus()};i.src=r.result};r.readAsDataURL(f)};
+$("refX").onclick=()=>{ref=null;refUI()};
+$("newDesign").onclick=()=>{chat=[];ref=null;refUI();$("dchat").hidden=true;$("ask").placeholder="Describe your design… e.g. gold wedding thank-you card for Status";toast("Starting fresh. Describe your new design.")};
+let busy=false;
+async function create(text){text=(text||"").trim();if(!text)return status("Say or type what you want first.",true);if(busy)return;busy=true;
+ const fresh=!chat.length;$("goBtn").disabled=true;status(fresh?"Designing it for you…":"Making the change…");$("dchat").hidden=false;$("aiSay").innerHTML="<b>Working on it…</b>";
+ let d;try{d=await post("/designer",{text:text+(ref&&fresh?(ref.tall?" (the reference picture is tall)":ref.wide?" (the reference picture is wide)":""):""),design:fresh?null:specOf(st),history:chat,image:ref?ref.img:null,palette:ref?ref.palette:null,stickers:catalog()})}
+ catch(e){busy=false;$("goBtn").disabled=false;if(e.status!==429&&e.status!==400){$("dchat").hidden=!chat.length;if(chat.length){$("aiSay").textContent="I couldn't reach the AI designer just now. Try again in a moment.";$("dchat").hidden=false;return}return simpleCreate(text)}$("aiSay").textContent=e.message;status("");return}
+ const o=cleanSpec(d.design);const base=fresh?{...blank(tplById("minimal")),size:st.size,fx:st.fx,speed:st.speed,stickers:[],photo:null,bgimg:null}:{...st};
+ st={...base,...o};if(o.lay!==undefined&&o.lay!=="")st.tb=o.tb;if(!st.stickers)st.stickers=[];st.tpl=fresh?"ai":st.tpl;
+ chat.push({role:"user",content:text},{role:"assistant",content:d.say});chat=chat.slice(-8);
+ sel=-1;selUI();syncInputs();loadFonts().then(render);changed();thumbs();animate();
+ $("aiSay").innerHTML=esc(d.say);$("ask").value="";$("ask").placeholder="Say a change: “make the heading gold” or “add a dancing woman”";status("");
+ busy=false;$("goBtn").disabled=false;
+ if(d.background==="remove"){st.bgimg=null;changed();bgPanel()}
+ else if(d.background){status("Painting the background…");try{const b=await post("/background",{text:d.background});const im=await shrinkPhoto(b.image,1280);st.bgimg=im;changed();bgPanel();status("")}catch(e){status(e.message,true)}}
+ if(d.character&&d.character.text){status("Drawing a character…");try{const c=await post("/character",{text:d.character.text,style:d.character.style});const cut=await cutout(c.image);const id="c"+Date.now();await DB.put({id,src:cut,at:Date.now(),text:d.character.text}).catch(()=>{});my={[id]:cut,...my};myPanel();
+   const busyLeft=(st.stickers||[]).some(t=>t.x<.45),left=st.tb==="split"&&!busyLeft;addSticker({src:"my:"+id,x:left?.24:.8,y:left?.64:.8,w:left?.6:.34});status("")}catch(e){status(e.message,true)}}
+}
+$("bgGo").onclick=async()=>{const t=$("bgAsk").value.trim();if(!t)return toast("Describe the background first");const b=$("bgGo");b.disabled=true;b.textContent="…";
+ try{const r=await post("/background",{text:t});st.bgimg=await shrinkPhoto(r.image,1280);changed();bgPanel();toast("Background painted")}catch(e){toast(e.message==="Failed to fetch"?"No connection to the Creativfy server":e.message)}finally{b.disabled=false;b.textContent="Paint"}};
+$("bgDel").onclick=()=>{st.bgimg=null;changed();bgPanel()};
+
+// the old quick way (pick a template), used if the AI designer is unavailable
+async function simpleCreate(text){
  status("Designing it for you…");$("goBtn").disabled=true;let d,viaAI=true;
  try{d=await post("/design",{text})}catch(e){viaAI=false;d=localGuess(text)}
  $("goBtn").disabled=false;
  const t=tplById(d.template);const ns=blank(t);ns.size=d.size||st.size;ns.title=d.title!=null&&d.title!==""?d.title:(viaAI?"":t.title);ns.body=d.body||text;ns.sign=d.sign||"";
  if(!viaAI){ns.title="";}
- sel=-1;selUI();st=ns;syncInputs();loadFonts().then(render);changed();thumbs();
+ ns.fx=st.fx;ns.speed=st.speed;sel=-1;selUI();st=ns;syncInputs();loadFonts().then(render);changed();thumbs();animate();
  status(viaAI?"Done! Change anything you like, then share.":"Made with the closest template (AI is offline). Edit the words below.",!viaAI);
  document.querySelector('.tab[data-t="text"]').click();scrollTo({top:0,behavior:"smooth"})}
 $("goBtn").onclick=()=>create($("ask").value);
@@ -659,14 +804,36 @@ $("mic").onclick=()=>{if(!SR)return status("Voice isn't supported in this browse
 // ---------- save, share, download ----------
 function fileName(){return"creativfy-"+(st.title||"design").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,30)+".png"}
 function blob(){return new Promise(r=>full().toBlob(r,"image/png"))}
-$("dlBtn").onclick=async()=>{const b=await blob(),u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download=fileName();document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast("Saved to your downloads")};
-$("shareBtn").onclick=async()=>{const b=await blob(),f=new File([b],fileName(),{type:"image/png"});
+const animOn=()=>st.fx&&st.fx!=="none";
+function vidType(){if(!window.MediaRecorder)return null;for(const m of["video/mp4;codecs=avc1","video/mp4","video/webm;codecs=vp9","video/webm"])if(MediaRecorder.isTypeSupported(m))return m;return null}
+let vidCancel=false;
+function makeVideo(){return new Promise((res,rej)=>{const mime=vidType();if(!mime||!HTMLCanvasElement.prototype.captureStream)return rej(new Error("This browser can't make videos. Try Chrome, or share a still picture."));
+ const[W,H]=SIZE[st.size],k=Math.min(1,720/W),c=document.createElement("canvas");c.width=Math.round(W*k/2)*2;c.height=Math.round(H*k/2)*2;const x=c.getContext("2d");
+ const speed=st.speed||1,len=(animTotal()+2)/speed,stream=c.captureStream(30),rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:6e6}),chunks=[];
+ rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+ rec.onstop=()=>{stream.getTracks().forEach(t=>t.stop());if(vidCancel)return rej(new Error("cancelled"));res(new Blob(chunks,{type:mime.split(";")[0]}))};
+ const frame=t=>{x.setTransform(k,0,0,k,0,0);draw(x,W,H,st,{t:t*speed})};frame(0);
+ vidCancel=false;sheet(`<div class="vidbox"><h2>Making your video…</h2><div class="vidbar"><i id="vbar"></i></div><p class="note" id="vtxt">Keep this screen open. It takes about ${Math.ceil(len)} seconds.</p><button class="btn full" id="vstop">Cancel</button></div>`);
+ $("vstop").onclick=()=>{vidCancel=true;rec.state!=="inactive"&&rec.stop();$("sheet").hidden=true};
+ rec.start(250);const t0=performance.now();
+ const step=now=>{if(vidCancel)return;const t=(now-t0)/1000;frame(Math.min(t,len));const b=$("vbar");if(b)b.style.width=Math.min(100,t/len*100)+"%";if(t<len)requestAnimationFrame(step);else setTimeout(()=>rec.state!=="inactive"&&rec.stop(),150)};
+ requestAnimationFrame(step)})}
+async function videoFile(){const b=await makeVideo();$("sheet").hidden=true;const ext=b.type.includes("mp4")?"mp4":"webm";return new File([b],fileName().replace(/\.png$/,"."+ext),{type:b.type})}
+async function shareVideo(){try{const f=await videoFile();
+  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:st.title||"Creativfy"})}catch(e){if(e.name!=="AbortError")saveFile(f)}}else saveFile(f);
+  if(f.name.endsWith(".webm"))toast("Your phone made a .webm video. If WhatsApp won't take it, update Chrome and try again.",5000)}
+ catch(e){if(e.message!=="cancelled")toast(e.message,4000)}}
+function saveFile(f){const u=URL.createObjectURL(f),a=document.createElement("a");a.href=u;a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),6000);toast("Saved to your downloads")}
+$("picInstead").onclick=()=>sharePic();
+$("dlBtn").onclick=async()=>{if(animOn()){try{saveFile(await videoFile())}catch(e){if(e.message!=="cancelled")toast(e.message,4000)}return}const b=await blob(),u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download=fileName();document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast("Saved to your downloads")};
+$("shareBtn").onclick=()=>animOn()?shareVideo():sharePic();
+async function sharePic(){const b=await blob(),f=new File([b],fileName(),{type:"image/png"});
  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:st.title||"Creativfy"})}catch(e){if(e.name!=="AbortError")toast("Sharing was blocked. Use Download instead.")}}
- else{$("dlBtn").click();toast("Your phone can't share straight from here, so it was downloaded. Post it from your gallery.",4000)}};
+ else{const u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download=fileName();document.body.appendChild(a);a.click();a.remove();toast("Your phone can't share straight from here, so it was downloaded. Post it from your gallery.",4000)}}
 function thumbOf(){const c=document.createElement("canvas"),[W,H]=SIZE[st.size],k=240/Math.max(W,H);c.width=W*k;c.height=H*k;const x=c.getContext("2d");x.scale(k,k);draw(x,W,H,st);return c.toDataURL("image/jpeg",.75)}
 function shrinkPhoto2(src,m){return new Promise(res=>{if(!src)return res(null);const i=new Image();i.onload=()=>{const k=Math.min(1,m/Math.max(i.width,i.height)),c=document.createElement("canvas");c.width=i.width*k;c.height=i.height*k;c.getContext("2d").drawImage(i,0,0,c.width,c.height);let u=c.toDataURL("image/webp",.8);if(!u.startsWith("data:image/webp"))u=c.toDataURL("image/png");res(u)};i.onerror=()=>res(null);i.src=src})}
 function shrinkPhoto(src,m){return new Promise(res=>{if(!src)return res(null);const i=new Image();i.onload=()=>{const k=Math.min(1,m/Math.max(i.width,i.height)),c=document.createElement("canvas");c.width=i.width*k;c.height=i.height*k;c.getContext("2d").drawImage(i,0,0,c.width,c.height);res(c.toDataURL("image/jpeg",.72))};i.onerror=()=>res(null);i.src=src})}
-$("saveBtn").onclick=async()=>{const list=ls.get("saved",[]);const copy={...st,photo:await shrinkPhoto(st.photo,900)};const item={id:Date.now(),st:copy,thumb:thumbOf()};list.unshift(item);
+$("saveBtn").onclick=async()=>{const list=ls.get("saved",[]);const copy={...st,photo:await shrinkPhoto(st.photo,900),bgimg:await shrinkPhoto(st.bgimg,700)};const item={id:Date.now(),st:copy,thumb:thumbOf()};list.unshift(item);
  while(list.length&&!ls.set("saved",list.slice(0,30)))list.pop();toast(ls.get("saved",[]).length?"Saved to My designs":"Phone storage is full")};
 
 // ---------- sheets: my designs, settings, template maker ----------
@@ -694,7 +861,7 @@ $("setBtn").onclick=()=>{sheet(`<h2>Settings</h2>
  if(admin){$("tcat").onchange=e=>$("newCatW").hidden=e.target.value!=="__new";
   $("leave").onclick=()=>{admin=false;adminPin="";$("logo").querySelector(".admin-tag")?.remove();thumbs();$("sheet").hidden=true};
   $("pubT").onclick=async e=>{const name=$("tn").value.trim();let c=$("tcat").value;if(c==="__new")c=$("newCat").value.trim();if(!name)return toast("Give the template a name");if(!c)return toast("Give the new category a name");
-   const t={name,cat:c,title:st.title,body:st.body,sign:st.sign};for(const k of STYLE_KEYS)if(st[k]!==undefined)t[k]=st[k];t.decoOn=st.decoOn;t.photo=await shrinkPhoto(st.photo,1080);t.dim=st.dim;
+   const t={name,cat:c,title:st.title,body:st.body,sign:st.sign};for(const k of STYLE_KEYS)if(st[k]!==undefined)t[k]=st[k];t.decoOn=st.decoOn;t.photo=await shrinkPhoto(st.photo,1080);t.dim=st.dim;t.bgimg=await shrinkPhoto(st.bgimg,1080);
    t.stickers=await Promise.all((st.stickers||[]).map(async k=>k.src&&k.src.startsWith("my:")?{...k,src:await shrinkPhoto2(stkSrc(k.src),480)}:k));
    e.target.disabled=true;e.target.textContent="Saving…";
    try{const d=await post("/admin/template",{pin:adminPin,template:t});server.unshift({...t,id:d.id,server:true});st.tpl=d.id;cats();thumbs();$("sheet").hidden=true;toast("Template saved. Everyone can use it now.")}
@@ -722,7 +889,7 @@ setTimeout(()=>{const sp=$("splash");sp.classList.add("out");setTimeout(()=>sp.r
 function loadServer(){fetch(API+"/templates").then(r=>r.json()).then(d=>{server=(d.templates||[]);ls.set("server",server);cats();thumbs()}).catch(()=>{server=ls.get("server",[]);cats();thumbs()})}
 server=ls.get("server",[]);
 if(!st.stickers)st.stickers=[];vv();
-syncInputs();cats();render();thumbs();loadMy();myPanel();
+syncInputs();cats();render();thumbs();loadMy();myPanel();animate();
 (()=>{const sc=document.createElement("script");sc.src="stickers.js";sc.onload=()=>{packPanel();render();thumbs()};sc.onerror=()=>{};document.head.appendChild(sc);
  setTimeout(()=>{const s2=document.createElement("script");s2.src="packs.js";document.head.appendChild(s2)},900)})();loadFonts().then(()=>{render();thumbs()});loadServer();
 if("serviceWorker"in navigator&&location.protocol==="https:"&&!/claude|anthropic/.test(location.host))navigator.serviceWorker.register("sw.js").catch(()=>{});
