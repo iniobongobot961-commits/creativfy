@@ -22,6 +22,17 @@ button{cursor:pointer;border:0;background:none;min-height:44px;border-radius:12p
 header{display:flex;align-items:center;justify-content:space-between;padding:8px 14px 4px}
 .logo{font:700 22px/1 Righteous,Poppins,sans-serif;letter-spacing:1px;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;padding:6px 0;min-height:auto}
 .logo .by{display:block;font:600 11px/1.2 Poppins,sans-serif;letter-spacing:.5px;color:var(--mut);-webkit-text-fill-color:var(--mut);margin-top:2px;text-align:left}
+.probtn{min-height:44px;padding:0 12px;border-radius:12px;font-weight:700;font-size:14px;color:#3b2a00;background:linear-gradient(120deg,#ffd166,#ffb703);box-shadow:0 2px 8px rgba(255,183,3,.35)}
+.probtn.is{background:var(--ink);color:#ffd166}
+.plans{display:grid;gap:10px;margin:12px 0}
+.plan{display:flex;align-items:center;justify-content:space-between;gap:10px;border:2px solid var(--line);background:#fff;border-radius:16px;padding:12px 14px;text-align:left;min-height:64px}
+.plan b{display:block;font-size:16px}.plan small{color:var(--mut);font-size:13px}
+.plan .pr{font-weight:800;font-size:18px;white-space:nowrap}
+.plan.best{border-color:#ffb703;background:#fffaf0}
+.plan .tag{display:inline-block;background:#ffb703;color:#3b2a00;border-radius:99px;font-size:11px;font-weight:800;padding:1px 8px;margin-left:6px;vertical-align:middle}
+.perks{margin:8px 0 0;padding:0 0 0 2px;list-style:none;font-size:14px}.perks li{padding:3px 0}
+.auth input{width:100%;border:1px solid var(--line);border-radius:12px;padding:11px 12px;font-size:16px;margin-bottom:8px;background:#fff}
+.linkb{color:var(--brand);font-weight:600;min-height:40px;padding:0 4px}
 .hbtns{display:flex;gap:6px}
 .ibtn{width:44px;display:grid;place-items:center;background:var(--card);border:1px solid var(--line)}
 .ibtn svg{width:22px;height:22px}
@@ -153,6 +164,7 @@ input[type=range]{width:100%;accent-color:var(--brand);height:32px}
  <header>
   <button class="logo" id="logo" aria-label="Creativfy by IniArt">CREATIVFY<small class="by">by IniArt™</small></button>
   <div class="hbtns">
+   <button class="probtn" id="proBtn" aria-label="Creativfy Pro">✨ Pro</button>
    <button class="ibtn" id="savedBtn" aria-label="My designs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></button>
    <button class="ibtn" id="setBtn" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></button>
   </div>
@@ -346,7 +358,8 @@ const tplById=id=>allT().find(t=>t.id===id)||BUILT[0];
 const blank=t=>{const s={tpl:t.id,size:"square",title:t.title,body:t.body,sign:t.sign,photo:null,dim:55,decoOn:true,ts:100,bs:100,ss:100};for(const k of STYLE_KEYS)if(t[k]!==undefined)s[k]=JSON.parse(JSON.stringify(t[k]));if(t.photo)s.photo=t.photo;if(!s.stickers)s.stickers=[];return s};
 let st=ls.get("current",null)||blank(BUILT[0]);
 let admin=false,adminPin="",fontFor="t",colFor="tc",cat="All";
-let mark=ls.get("mark",true);
+let mark=true,user=null,credOn=false,PRICES={month:1500,year:12000,one:500},payReady=false;
+function updateMark(){mark=user&&user.pro?ls.get("mark",true):!credOn}
 
 // ---------- drawing ----------
 const SIZE={square:[1080,1080],story:[1080,1920],wide:[1200,675]};
@@ -659,7 +672,7 @@ const esc=s=>String(s||"").replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&g
 $("cats").onclick=e=>{const b=e.target.closest("[data-c]");if(!b)return;cat=b.dataset.c;cats();thumbs()};
 $("strip").onclick=async e=>{const d=e.target.closest("[data-del]");if(d){e.stopPropagation();if(!confirmDel(d.dataset.del))return;return}
  const b=e.target.closest("[data-id]");if(!b)return;applyTpl(tplById(b.dataset.id),true)};
-function applyTpl(t,keepText){const ns=blank(t);ns.size=st.size;ns.fx=st.fx;ns.speed=st.speed;if(!ns.stickers.length&&(st.stickers||[]).length&&!(tplById(st.tpl).stickers||[]).length)ns.stickers=st.stickers;sel=-1;selUI();if(keepText&&(st.title||st.body)&&isEdited()){ns.title=st.title;ns.body=st.body;ns.sign=st.sign}st=ns;syncInputs();loadFonts().then(render);changed();thumbs()}
+function applyTpl(t,keepText){if(credOn){credOn=false;updateMark()}const ns=blank(t);ns.size=st.size;ns.fx=st.fx;ns.speed=st.speed;if(!ns.stickers.length&&(st.stickers||[]).length&&!(tplById(st.tpl).stickers||[]).length)ns.stickers=st.stickers;sel=-1;selUI();if(keepText&&(st.title||st.body)&&isEdited()){ns.title=st.title;ns.body=st.body;ns.sign=st.sign}st=ns;syncInputs();loadFonts().then(render);changed();thumbs()}
 function isEdited(){const t=tplById(st.tpl);return st.title!==t.title||st.body!==t.body||st.sign!==t.sign}
 let delArm=null;function confirmDel(id){if(delArm!==id){delArm=id;toast("Tap × again to delete this template for everyone");setTimeout(()=>delArm=null,3000);return false}
  delArm=null;fetch(API+"/admin/template/"+id,{method:"DELETE",headers:{"X-Pin":adminPin}}).then(r=>r.json()).then(d=>{if(d.ok){server=server.filter(t=>t.id!==id);cats();thumbs();toast("Template deleted")}else toast(d.error||"Could not delete")}).catch(()=>toast("No connection"));return true}
@@ -705,7 +718,8 @@ function fxPanel(){$("fxGrid").querySelectorAll("[data-fx]").forEach(b=>b.classL
 $("fxGrid").onclick=e=>{const b=e.target.closest("[data-fx]");if(!b)return;st.fx=b.dataset.fx;if(!st.speed)st.speed=1;fxPanel();changed();animate()};
 
 // ---------- AI help ----------
-async function post(path,body){const r=await fetch(API+path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});const d=await r.json().catch(()=>({error:"Server error"}));if(!r.ok){const er=new Error(d.error||"Server error");er.status=r.status;throw er}return d}
+const authH=()=>{const t=ls.get("token","");return t?{Authorization:"Bearer "+t}:{}};
+async function post(path,body){const r=await fetch(API+path,{method:"POST",headers:{"Content-Type":"application/json",...authH()},body:JSON.stringify(body)});const d=await r.json().catch(()=>({error:"Server error"}));if(!r.ok){const er=new Error(d.error||"Server error");er.status=r.status;throw er}return d}
 let aiOrig=null;
 $("aiUndo").onclick=()=>{if(aiOrig==null)return;st.body=aiOrig;$("tBody").value=aiOrig;aiOrig=null;$("aiUndo").hidden=true;changed();toast("Back to your original words")};
 document.querySelector('[data-p="ai"]').onclick=async e=>{if(e.target.id==="aiUndo")return;const b=e.target.closest("[data-how]");if(!b)return;const how=b.dataset.how,text=how==="caption"?[st.title,st.body,st.sign].filter(Boolean).join("\n"):st.body;
@@ -749,7 +763,7 @@ $("refBtn").onclick=()=>$("refFile").click();
 $("refFile").onchange=e=>{const f=e.target.files[0];e.target.value="";if(!f)return;const r=new FileReader();r.onload=()=>{const i=new Image();i.onload=()=>{const k=Math.min(1,640/Math.max(i.width,i.height)),c=document.createElement("canvas");c.width=Math.round(i.width*k);c.height=Math.round(i.height*k);c.getContext("2d").drawImage(i,0,0,c.width,c.height);
   ref={img:c.toDataURL("image/jpeg",.8),palette:palette(i),tall:i.height/i.width>1.35,wide:i.width/i.height>1.4};refUI();$("aiSay").innerHTML="<b>Got your picture.</b> Now tell me what to make with it.";$("dchat").hidden=false;$("ask").focus()};i.src=r.result};r.readAsDataURL(f)};
 $("refX").onclick=()=>{ref=null;refUI()};
-$("newDesign").onclick=()=>{chat=[];ref=null;refUI();$("dchat").hidden=true;$("ask").placeholder="Describe your design… e.g. gold wedding thank-you card for Status";toast("Starting fresh. Describe your new design.")};
+$("newDesign").onclick=()=>{if(credOn){credOn=false;updateMark();render()}chat=[];ref=null;refUI();$("dchat").hidden=true;$("ask").placeholder="Describe your design… e.g. gold wedding thank-you card for Status";toast("Starting fresh. Describe your new design.")};
 let busy=false;
 async function create(text){text=(text||"").trim();if(!text)return status("Say or type what you want first.",true);if(busy)return;busy=true;
  const fresh=!chat.length;$("goBtn").disabled=true;status(fresh?"Designing it for you…":"Making the change…");$("dchat").hidden=false;$("aiSay").innerHTML="<b>Working on it…</b>";
@@ -865,7 +879,7 @@ $("savedBtn").onclick=()=>{const list=ls.get("saved",[]);sheet(`<h2>My designs</
   if(o){const it=ls.get("saved",[]).find(i=>i.id==o.dataset.open);if(it){sel=-1;selUI();st=it.st;if(!st.stickers)st.stickers=[];syncInputs();loadFonts().then(render);changed();thumbs();$("sheet").hidden=true}}
   if(r){ls.set("saved",ls.get("saved",[]).filter(i=>i.id!=r.dataset.rm));$("savedBtn").click()}}};
 $("setBtn").onclick=()=>{sheet(`<h2>Settings</h2>
- <label class="switch"><span>“Made with Creativfy · IniArt™” mark on designs</span><input type="checkbox" id="mk" ${mark?"checked":""}></label>
+ ${user&&user.pro?`<label class="switch"><span>“Made with Creativfy · IniArt™” mark on designs</span><input type="checkbox" id="mk" ${mark?"checked":""}></label>`:`<div class="switch"><span>Remove the “Made with Creativfy” mark</span><button class="btn" id="mkPro" style="min-height:38px">✨ Pro</button></div>`}
  <div class="switch"><span>Voice language</span><select id="vl" style="width:auto;border:1px solid var(--line);border-radius:10px;padding:6px"><option value="en-NG">English (Nigeria)</option><option value="en-GB">English (UK)</option><option value="en-US">English (US)</option></select></div>
  ${admin?`<h2 style="margin-top:16px">Template maker</h2><p class="note" style="margin:0 0 10px">Saves the design on screen (look, colours, fonts, photo and words) as a template everyone gets.</p>
   <div class="panel" style="margin:0"><div class="f"><label for="tn">Template name</label><input type="text" id="tn" maxlength="40" placeholder="e.g. Purple praise"></div>
@@ -876,7 +890,7 @@ $("setBtn").onclick=()=>{sheet(`<h2>Settings</h2>
  <button class="btn full" style="margin-top:14px" data-close>Close</button>
  <p class="note" style="text-align:center;margin-top:14px">Creativfy by IniArt™ · © 2026 Iniobong Obot. All rights reserved.</p>`);
  $("vl").value=ls.get("srlang","en-NG");$("vl").onchange=e=>ls.set("srlang",e.target.value);
- $("mk").onchange=e=>{mark=e.target.checked;ls.set("mark",mark);render()};
+ if($("mk"))$("mk").onchange=e=>{ls.set("mark",e.target.checked);updateMark();render()};if($("mkPro"))$("mkPro").onclick=()=>proSheet();
  if(admin){$("tcat").onchange=e=>$("newCatW").hidden=e.target.value!=="__new";
   $("leave").onclick=()=>{admin=false;adminPin="";$("logo").querySelector(".admin-tag")?.remove();thumbs();$("sheet").hidden=true};
   $("pubT").onclick=async e=>{const name=$("tn").value.trim();let c=$("tcat").value;if(c==="__new")c=$("newCat").value.trim();if(!name)return toast("Give the template a name");if(!c)return toast("Give the new category a name");
@@ -904,10 +918,52 @@ function openTab(t){const b=document.querySelector(`.tab[data-t="${t}"]`);if(b&&
 // ---------- opening screen ----------
 setTimeout(()=>{const sp=$("splash");sp.classList.add("out");setTimeout(()=>sp.remove(),600)},1400);
 
+// ---------- Creativfy Pro ----------
+const naira=n=>"₦"+Number(n).toLocaleString("en-NG");
+function proUI(){const b=$("proBtn");b.classList.toggle("is",!!(user&&user.pro));b.textContent=user&&user.pro?"👑 Pro":"✨ Pro";updateMark();render()}
+async function getJSON(path){const r=await fetch(API+path,{headers:authH()});const d=await r.json().catch(()=>({}));if(!r.ok){const e=new Error(d.error||"Server error");e.status=r.status;throw e}return d}
+async function loadUser(){try{const i=await getJSON("/info");if(i.prices)PRICES=i.prices;payReady=!!i.pay}catch(e){}
+ if(!ls.get("token",""))return proUI();try{user=(await getJSON("/me")).user}catch(e){if(e.status===401){ls.set("token","");user=null}}proUI()}
+let authMode="register";
+function proSheet(){
+ const perks=`<ul class="perks"><li>✅ No “Made with Creativfy” mark</li><li>✅ 200 AI designer turns a day</li><li>✅ 60 AI characters and backgrounds a day</li><li>✅ Much more AI help with words</li><li>✅ New premium packs and templates first</li></ul>`;
+ if(user&&user.pro){sheet(`<h2>👑 You're Pro</h2><p class="note" style="margin:0">Pro until <b>${new Date(user.proUntil).toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"})}</b>.</p>${perks}
+  <div class="plans"><button class="plan" data-plan="month"><span><b>Add a month</b><small>Extends your Pro</small></span><span class="pr">${naira(PRICES.month)}</span></button><button class="plan best" data-plan="year"><span><b>Add a year</b><small>Best value</small></span><span class="pr">${naira(PRICES.year)}</span></button></div>
+  <p class="note">Signed in as ${esc(user.phone)}</p><button class="btn full" id="logout">Log out</button><button class="btn full" style="margin-top:8px" data-close>Close</button>`)}
+ else if(!user){sheet(`<h2>✨ Creativfy Pro</h2>${perks}<p class="note" style="margin:10px 0 8px">First, ${authMode==="register"?"create your account":"log in"} with your phone number. Your Pro stays with your number, even on a new phone.</p>
+  <div class="auth"><input id="aPhone" type="tel" inputmode="tel" placeholder="Phone number, e.g. 0803 000 0000" autocomplete="tel">
+  ${authMode==="register"?`<input id="aName" type="text" placeholder="Your name (optional)" maxlength="40"><input id="aEmail" type="email" placeholder="Email for receipts (optional)" autocomplete="email">`:""}
+  <input id="aPin" type="password" inputmode="numeric" placeholder="${authMode==="register"?"Choose a 4–6 digit PIN":"Your PIN"}" maxlength="6" autocomplete="${authMode==="register"?"new-password":"current-password"}"></div>
+  <button class="btn pri full" id="aGo">${authMode==="register"?"Create account":"Log in"}</button>
+  <p class="note" style="text-align:center">${authMode==="register"?`Already have an account? <button class="linkb" id="aSwap">Log in</button>`:`New here? <button class="linkb" id="aSwap">Create an account</button>`}</p>
+  <button class="btn full" data-close>Not now</button>`);
+  $("aSwap").onclick=()=>{authMode=authMode==="register"?"login":"register";proSheet()};
+  $("aGo").onclick=async e=>{const b=e.target;b.disabled=true;try{const d=await post("/"+authMode,{phone:$("aPhone").value,pin:$("aPin").value,name:$("aName")?.value||"",email:$("aEmail")?.value||""});ls.set("token",d.token);user=d.user;proUI();proSheet()}catch(err){toast(err.message==="Failed to fetch"?"No connection to the Creativfy server":err.message,3500);b.disabled=false}}}
+ else{sheet(`<h2>✨ Go Pro</h2>${perks}
+  <div class="plans"><button class="plan" data-plan="month"><span><b>Monthly</b><small>Cancel anytime, it just stops</small></span><span class="pr">${naira(PRICES.month)}</span></button>
+  <button class="plan best" data-plan="year"><span><b>Yearly <span class="tag">SAVE ${Math.max(0,Math.round((1-PRICES.year/(PRICES.month*12))*100))}%</span></b><small>12 months of Pro</small></span><span class="pr">${naira(PRICES.year)}</span></button>
+  <button class="plan" data-plan="one"><span><b>Just this design</b><small>Removes the mark from one design</small></span><span class="pr">${naira(PRICES.one)}</span></button></div>
+  ${user.credits>0?`<button class="btn dark full" id="useCred">Use 1 of my ${user.credits} credit${user.credits>1?"s":""} on this design</button>`:""}
+  <p class="note">Pay by card, bank transfer or USSD with Paystack. Signed in as ${esc(user.phone)}. <button class="linkb" id="logout">Log out</button></p>
+  <button class="btn full" data-close>Not now</button>`);
+  if($("useCred"))$("useCred").onclick=async()=>{try{const d=await post("/credit/use",{});user=d.user;credOn=true;proUI();$("sheet").hidden=true;toast("Mark removed from this design. Share or download it now.",4000)}catch(e){toast(e.message)}}}
+ $("sheetBox").querySelectorAll("[data-plan]").forEach(b=>b.onclick=()=>pay(b.dataset.plan));
+ if($("logout"))$("logout").onclick=async()=>{try{await post("/logout",{})}catch(e){}ls.set("token","");user=null;credOn=false;proUI();$("sheet").hidden=true;toast("Logged out")};
+ $("sheetBox").querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>$("sheet").hidden=true)}
+async function pay(plan){if(!payReady)return toast("Payments are not switched on yet. Try again soon.",3500);
+ try{ls.set("payPlan",plan);const d=await post("/pay/init",{plan,back:location.origin+location.pathname});toast("Opening Paystack…");location.href=d.url}catch(e){toast(e.message==="Failed to fetch"?"No connection to the Creativfy server":e.message,3500)}}
+// back from Paystack: confirm the payment
+async function checkReturn(){const q=new URLSearchParams(location.search),ref=q.get("reference")||q.get("trxref");if(!ref)return;
+ history.replaceState(null,"",location.pathname);status("Confirming your payment…");
+ for(let i=0;i<5;i++){try{const d=await getJSON("/pay/verify?ref="+encodeURIComponent(ref));if(d.paid){user=d.user;if(d.plan==="one"&&user.credits>0){try{const c=await post("/credit/use",{});user=c.user;credOn=true}catch(e){}}proUI();status("");
+   toast(d.plan==="one"?"Payment received! The mark is off this design.":"Welcome to Creativfy Pro! 👑",4500);return}}catch(e){}await new Promise(r=>setTimeout(r,2500))}
+ status("We couldn't confirm the payment yet. If you were charged, open ✨ Pro again in a minute.",true)}
+$("proBtn").onclick=()=>proSheet();
+
 // ---------- start ----------
 function loadServer(){fetch(API+"/templates").then(r=>r.json()).then(d=>{server=(d.templates||[]);ls.set("server",server);cats();thumbs()}).catch(()=>{server=ls.get("server",[]);cats();thumbs()})}
 server=ls.get("server",[]);
-if(!st.stickers)st.stickers=[];vv();
+if(!st.stickers)st.stickers=[];vv();updateMark();loadUser().then(checkReturn);
 syncInputs();cats();render();thumbs();loadMy();myPanel();animate();
 (()=>{const sc=document.createElement("script");sc.src="stickers.js";sc.onload=()=>{packPanel();render();thumbs()};sc.onerror=()=>{};document.head.appendChild(sc);
  setTimeout(()=>{const s2=document.createElement("script");s2.src="packs.js";document.head.appendChild(s2)},900)})();loadFonts().then(()=>{render();thumbs()});loadServer();
