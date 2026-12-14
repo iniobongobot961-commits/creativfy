@@ -1240,6 +1240,8 @@ function sheet(h){$("sheetBox").classList.remove("tall");$("sheetBox").innerHTML
 // ---------- inspiration corner (fashion photos from Pexels) ----------
 const INSPO=[["♡ Saved","__saved"],["Trending","fashion editorial"],["Owambe","african party fashion"],["Aso ebi","african lace dress"],["Ankara","african print fashion"],["Agbada","african men traditional attire"],["Bridal","african bride"],["Kaftan","kaftan fashion"],["Street style","street style fashion"],["Men","men fashion"],["Kids","kids fashion"],["Makeup","makeup beauty portrait"],["Hair","braids hairstyle"],["Studio","studio portrait fashion"],["Couples","couple photoshoot"],["Graduation","graduation photoshoot"]];
 let IS={q:"fashion editorial",chip:"fashion editorial",page:0,photos:[],more:false,busy:false,scroll:0};
+const SRCN={pexels:["Pexels","https://www.pexels.com"],unsplash:["Unsplash","https://unsplash.com/?utm_source=creativfy&utm_medium=referral"],pixabay:["Pixabay","https://pixabay.com"]};
+const srcOf=x=>String(x.id).startsWith("us")?"unsplash":String(x.id).startsWith("pb")?"pixabay":"pexels";
 const iSaved=()=>ls.get("inspo_saved",[]);
 const isSaved=id=>iSaved().some(x=>x.id===id);
 function iTile(x){return`<button data-ph="${x.id}" style="background:${esc(x.c||"#ddd")}" aria-label="${esc(x.alt||"Fashion photo")} by ${esc(x.by)}"><img loading="lazy" src="${esc(x.s)}" alt="" width="${x.w}" height="${x.h}" style="aspect-ratio:${x.w}/${x.h}">${isSaved(x.id)?'<span class="hrt">♥</span>':""}</button>`}
@@ -1247,7 +1249,7 @@ function inspoOpen(){sheet(`<h2>Fashion inspiration</h2>
  <div class="isearch"><input id="iq" type="search" placeholder="Search e.g. red aso ebi, bridal hair" maxlength="60" enterkeyhint="search"><button class="btn dark" id="iGo">Search</button></div>
  <div class="ichips" id="iChips">${INSPO.map(([n,q])=>`<button class="chip ${q===IS.chip?"on":""}" data-q="${esc(q)}">${n}</button>`).join("")}</div>
  <div class="iscroll" id="iScroll"><div class="ig" id="iGrid"></div><div id="iMore"></div>
- <p class="ipex">Photos provided by <a href="https://www.pexels.com" target="_blank" rel="noopener">Pexels</a>. Tap a photo to see who took it.</p>
+ <p class="ipex" id="iPex">Free photos from photographers around the world. Tap a photo to see who took it.</p>
  <button class="btn full" data-iclose style="margin-top:6px">Close</button></div>`);
  $("sheetBox").classList.add("tall");iGrid();
  if(!IS.photos.length&&IS.chip!=="__saved")iLoad(true);else $("iScroll").scrollTop=IS.scroll;
@@ -1264,13 +1266,13 @@ function iGrid(){const g=$("iGrid");if(!g)return;
  g.innerHTML=IS.photos.map(iTile).join("");$("iMore").innerHTML=IS.busy?'<p class="note" style="text-align:center">Loading…</p>':IS.more?'<button class="btn full" data-imore>Show more</button>':""}
 async function iLoad(fresh){if(IS.busy)return;IS.busy=true;if(fresh){IS.page=0;IS.photos=[];IS.scroll=0;if($("iScroll"))$("iScroll").scrollTop=0}iGrid();
  try{const r=await fetch(API+"/inspo?q="+encodeURIComponent(IS.q)+"&page="+(IS.page+1));const d=await r.json();
-  if(d.need==="key"){IS.busy=false;if($("iMore"))$("iMore").innerHTML='<p class="note">The inspiration corner is almost ready. It switches on once the Pexels key is added to the server.</p>';return}
-  if(!d.ok)throw new Error(d.error);IS.page=d.page;const have=new Set(IS.photos.map(p=>p.id));IS.photos=IS.photos.concat(d.photos.filter(p=>!have.has(p.id)));IS.more=d.more}
+  if(d.need==="key"){IS.busy=false;if($("iMore"))$("iMore").innerHTML='<p class="note">The inspiration corner is almost ready. It switches on once a photo key is added to the server.</p>';return}
+  if(!d.ok)throw new Error(d.error);IS.src=d.src;if($("iPex")&&SRCN[d.src])$("iPex").innerHTML=`Photos provided by <a href="${SRCN[d.src][1]}" target="_blank" rel="noopener">${SRCN[d.src][0]}</a>. Tap a photo to see who took it.`;IS.page=d.page;const have=new Set(IS.photos.map(p=>p.id));IS.photos=IS.photos.concat(d.photos.filter(p=>!have.has(p.id)));IS.more=d.more}
  catch(e){IS.busy=false;if($("iMore"))$("iMore").innerHTML='<p class="note">Could not load photos. Check your internet and try again.</p><button class="btn full" data-imore>Try again</button>';return}
  IS.busy=false;iGrid()}
 function iView(x){sheet(`<button class="btn" data-iback>← Back</button>
  <img class="ibig" src="${esc(x.l||x.s)}" alt="${esc(x.alt||"Fashion photo")}" style="background:${esc(x.c||"#ddd")};aspect-ratio:${x.w}/${x.h}">
- <p class="icredit">📷 Photo by <a href="${esc(x.byUrl)}" target="_blank" rel="noopener">${esc(x.by)}</a> on <a href="${esc(x.url)}" target="_blank" rel="noopener">Pexels</a></p>
+ <p class="icredit">📷 Photo by <a href="${esc(x.byUrl)}" target="_blank" rel="noopener">${esc(x.by)}</a> on <a href="${esc(x.url)}" target="_blank" rel="noopener">${SRCN[srcOf(x)][0]}</a></p>
  <div class="iacts"><button class="btn dark full" data-iref>✨ Design with this (AI designer)</button><button class="btn full" data-ibg>🖼 Use as my background</button><button class="btn full" data-isave>${isSaved(x.id)?"♥ Saved (tap to remove)":"♡ Save for later"}</button></div>`);
  $("sheetBox").classList.remove("tall");$("sheetBox").scrollTop=0;
  $("sheetBox").onclick=async e=>{
@@ -1278,7 +1280,7 @@ function iView(x){sheet(`<button class="btn" data-iback>← Back</button>
   const sv=e.target.closest("[data-isave]");if(sv){let a=iSaved();if(a.some(y=>y.id===x.id))a=a.filter(y=>y.id!==x.id);else a.unshift(x);ls.set("inspo_saved",a.slice(0,200));sv.textContent=isSaved(x.id)?"♥ Saved (tap to remove)":"♡ Save for later";return}
   const rf=e.target.closest("[data-iref]"),bg=e.target.closest("[data-ibg]");if(!rf&&!bg)return;
   const b=rf||bg,old=b.textContent;b.disabled=true;b.textContent="Getting the photo…";
-  try{const r=await fetch(API+"/inspo/img?u="+encodeURIComponent(x.l||x.s));if(!r.ok)throw 0;const blob=await r.blob();const f=new File([blob],"inspo-"+x.id+".jpg",{type:blob.type||"image/jpeg"});
+  try{const big=x.l||x.s;const r=await fetch(big.startsWith(API)?big:API+"/inspo/img?u="+encodeURIComponent(big));if(x.dl)fetch(API+"/inspo/used?u="+encodeURIComponent(x.dl)).catch(()=>0);if(!r.ok)throw 0;const blob=await r.blob();const f=new File([blob],"inspo-"+x.id+".jpg",{type:blob.type||"image/jpeg"});
    $("sheet").hidden=true;
    if(rf){$("refFile").onchange({target:{files:[f],value:""}});toast("Photo added. Now say or type what you want, e.g. a flyer in these colours")}
    else{$("photo").onchange({target:{files:[f],value:""}});toast("Photo added to your design")}}
