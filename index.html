@@ -575,7 +575,13 @@ function animate(){cancelAnimationFrame(animRAF);if(!st.fx||st.fx==="none"){rend
  const step=now=>{let t=(now-animT0)/1000*(st.speed||1);if(t>animLen+1.6){animT0=now;t=0;animLen=animTotal()}render(t);animRAF=requestAnimationFrame(step)};animRAF=requestAnimationFrame(step)}
 
 // text block: heading, message (with bullets) and name, fitted into a box
-function textBlock(c,s,S,bx,by,bw,bh,o={}){
+let TBX=null,TB0=null;
+function textBlock(c,s,S,bx,by,bw,bh,o={}){const dx=(s.tdx||0)*S,dy=(s.tdy||0)*S;c.save();c.translate(dx,dy);let r;TB0=null;
+ try{r=textBlock0(c,s,S,bx,by,bw,bh,o)}finally{c.restore()}
+ if(c===vc&&(s.title||s.body||s.sign)&&TB0){const b=[TB0[0]+dx,TB0[1]+dy,TB0[2],TB0[3]];
+  if(!TBX)TBX=b;else{const x0=Math.min(TBX[0],b[0]),y0=Math.min(TBX[1],b[1]),x1=Math.max(TBX[0]+TBX[2],b[0]+b[2]),y1=Math.max(TBX[1]+TBX[3],b[1]+b[3]);TBX=[x0,y0,x1-x0,y1-y0]}}
+ return r}
+function textBlock0(c,s,S,bx,by,bw,bh,o={}){
  const title=s.tup?String(s.title||"").toUpperCase():s.title||"";
  const split=s.tb==="split"&&!o.noSplit,bw2=bw*.6;let k=1,lay;const tsc=o.tscale||1;
  for(let tries=0;tries<32;tries++){
@@ -590,7 +596,7 @@ function textBlock(c,s,S,bx,by,bw,bh,o={}){
  const al=split?"left":(o.al||s.al||"center"),x=al==="left"?bx:al==="right"?bx+bw:bx+bw/2;
  const hasBul=lay.bl.some(l=>l.ind);
  c.textAlign=al;c.textBaseline="top";
- let y=split||o.top?by:by+(bh-lay.h)/2;
+ let y=split||o.top?by:by+(bh-lay.h)/2;TB0=[bx,y,bw,lay.h];
  if(o.shadow){c.shadowColor="rgba(0,0,0,.45)";c.shadowBlur=S*.012}
  c.fillStyle=s.tc;c.font=fontStr(s.tf,lay.tp,!s.tl);for(const l of lay.tl){c.fillText(l,x,y);y+=lay.tp*1.15}
  if(lay.rule){c.shadowBlur=0;c.fillStyle=s.ac;const rw=S*.12,rx=al==="left"?bx:al==="right"?bx+bw-rw:bx+bw/2-rw/2;c.fillRect(rx,y+lay.rule*.35,rw,S*.006);y+=lay.rule;if(o.shadow)c.shadowBlur=S*.012}
@@ -927,13 +933,20 @@ const ptr=new Map();let drag=null;
 function logical(e){const r=view.getBoundingClientRect(),[W,H]=SIZE[st.size];return[(e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*H]}
 view.addEventListener("pointerdown",e=>{ptr.set(e.pointerId,logical(e));const[W,H]=SIZE[st.size],S=Math.min(W,H),[px,py]=logical(e);
  if(ptr.size===1){const list=st.stickers||[];let hit=-1;for(let i=list.length-1;i>=0;i--){const[x,y,w,h]=stkBox(list[i],W,H,S);if(px>=x&&px<=x+w&&py>=y&&py<=y+h){hit=i;break}}
-  sel=hit;selUI();if(hit<0){tapAt=[e.clientX,e.clientY]}if(hit>=0){try{view.setPointerCapture(e.pointerId)}catch(_){}drag={i:hit,dx:px/W-list[hit].x,dy:py/H-list[hit].y};openTab("stk")}else drag=null;render()}
+  sel=hit;selUI();if(hit<0){tapAt=[e.clientX,e.clientY]}
+  if(hit<0&&TBX&&px>=TBX[0]-S*.03&&px<=TBX[0]+TBX[2]+S*.03&&py>=TBX[1]-S*.03&&py<=TBX[1]+TBX[3]+S*.03){try{view.setPointerCapture(e.pointerId)}catch(_){}drag={text:true,sx:px,sy:py,ox:st.tdx||0,oy:st.tdy||0,moved:false};render();return}
+  if(hit>=0){try{view.setPointerCapture(e.pointerId)}catch(_){}drag={i:hit,dx:px/W-list[hit].x,dy:py/H-list[hit].y};openTab("stk")}else drag=null;render()}
  else if(ptr.size===2&&sel>=0){const[a,b]=[...ptr.values()];drag={pinch:Math.hypot(a[0]-b[0],a[1]-b[1]),w0:st.stickers[sel].w}}});
-view.addEventListener("pointermove",e=>{if(!ptr.has(e.pointerId)||!drag)return;ptr.set(e.pointerId,logical(e));const[W,H]=SIZE[st.size];const t=st.stickers[sel];if(!t)return;
+view.addEventListener("pointermove",e=>{if(!ptr.has(e.pointerId)||!drag)return;ptr.set(e.pointerId,logical(e));const[W,H]=SIZE[st.size];
+ if(drag.text){const[px,py]=logical(e),S=Math.min(W,H);let nx=drag.ox+(px-drag.sx)/S,ny=drag.oy+(py-drag.sy)/S;
+  if(Math.abs(px-drag.sx)+Math.abs(py-drag.sy)>S*.01)drag.moved=true;
+  drag.snapX=Math.abs(nx)<.02;if(drag.snapX)nx=0;drag.snapY=Math.abs(ny)<.02;if(drag.snapY)ny=0;
+  st.tdx=Math.max(-.45,Math.min(.45,nx));st.tdy=Math.max(-.6,Math.min(.6,ny));render();return}const t=st.stickers[sel];if(!t)return;
  if(drag.pinch&&ptr.size===2){const[a,b]=[...ptr.values()];t.w=Math.max(.05,Math.min(1.4,drag.w0*Math.hypot(a[0]-b[0],a[1]-b[1])/drag.pinch));$("stkSize").value=Math.round(t.w*100)}
  else if(!drag.pinch){const[px,py]=logical(e);t.x=Math.max(0,Math.min(1,px/W-drag.dx));t.y=Math.max(0,Math.min(1,py/H-drag.dy))}render()});
 let tapAt=null;
-const up=e=>{if(tapAt&&Math.hypot(e.clientX-tapAt[0],e.clientY-tapAt[1])<10&&e.type==="pointerup"){openTab("text");setTimeout(()=>$("tTitle").scrollIntoView({block:"nearest",behavior:"smooth"}),50)}tapAt=null;ptr.delete(e.pointerId);if(!ptr.size&&drag){drag=null;changed()}else if(ptr.size===1&&drag&&drag.pinch)drag=null};
+const up=e=>{if(drag&&drag.text){const mv=drag.moved;drag=null;ptr.delete(e.pointerId);if(mv){tapAt=null;changed();return}render()}
+ if(tapAt&&Math.hypot(e.clientX-tapAt[0],e.clientY-tapAt[1])<10&&e.type==="pointerup"){openTab("text");setTimeout(()=>$("tTitle").scrollIntoView({block:"nearest",behavior:"smooth"}),50)}tapAt=null;ptr.delete(e.pointerId);if(!ptr.size&&drag){drag=null;changed()}else if(ptr.size===1&&drag&&drag.pinch)drag=null};
 view.addEventListener("pointerup",up);view.addEventListener("pointercancel",up);
 
 const DB={db:null,open(){return this.db||(this.db=new Promise((res,rej)=>{const r=indexedDB.open("creativfy",1);r.onupgradeneeded=()=>r.result.createObjectStore("stk",{keyPath:"id"});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}))},
@@ -980,7 +993,7 @@ $("bulletBtn").onclick=()=>{const b=$("tBody");b.value=(b.value.replace(/\s+$/,"
 function emptyHint(W,H){const S=Math.min(W,H);vc.fillStyle="#f6f3fb";vc.fillRect(0,0,W,H);vc.setLineDash([S*.03,S*.02]);vc.lineWidth=S*.006;vc.strokeStyle="#c9bfe0";vc.strokeRect(S*.03,S*.03,W-S*.06,H-S*.06);vc.setLineDash([]);
  vc.textAlign="center";vc.textBaseline="middle";vc.fillStyle="#7c3aed";vc.font=`700 ${S*.075}px Poppins,sans-serif`;vc.fillText("Tap a template below",W/2,H/2-S*.05);
  vc.fillStyle="#8a82a3";vc.font=`500 ${S*.05}px Poppins,sans-serif`;vc.fillText("or describe your design",W/2,H/2+S*.06)}
-function render(t){const[W,H]=SIZE[st.size];const scale=Math.min(2,(window.devicePixelRatio||1))*Math.min(1,520/W);view.width=Math.round(W*scale);view.height=Math.round(H*scale);vc.setTransform(scale,0,0,scale,0,0);if(isEmpty(st)){vc.clearRect(0,0,W,H);emptyHint(W,H);clrBtn();return}draw(vc,W,H,st,{sel,t:(st.fx&&st.fx!=="none")?(t==null?1e6:t):null});clrBtn()}
+function render(t){const[W,H]=SIZE[st.size];const scale=Math.min(2,(window.devicePixelRatio||1))*Math.min(1,520/W);view.width=Math.round(W*scale);view.height=Math.round(H*scale);vc.setTransform(scale,0,0,scale,0,0);if(isEmpty(st)){vc.clearRect(0,0,W,H);emptyHint(W,H);clrBtn();return}TBX=null;draw(vc,W,H,st,{sel,t:(st.fx&&st.fx!=="none")?(t==null?1e6:t):null});if(drag&&drag.text&&TBX){vc.save();vc.setLineDash([10,8]);vc.lineWidth=3;vc.strokeStyle="rgba(124,58,237,.9)";vc.strokeRect(TBX[0],TBX[1],TBX[2],TBX[3]);if(drag.snapX){vc.beginPath();vc.moveTo(W/2,0);vc.lineTo(W/2,H);vc.stroke()}if(drag.snapY){vc.beginPath();vc.moveTo(0,TBX[1]+TBX[3]/2);vc.lineTo(W,TBX[1]+TBX[3]/2);vc.stroke()}vc.restore()}clrBtn()}
 let saveT;function changed(){render();try{clrBtn()}catch(e){}clearTimeout(saveT);saveT=setTimeout(()=>{if(!ls.set("current",st)){ls.set("current",{...st,photo:null,bgimg:null,photos:[]})}},400)}
 function full(){const[W,H]=SIZE[st.size],c=document.createElement("canvas");c.width=W;c.height=H;draw(c.getContext("2d"),W,H,st);return c}
 
