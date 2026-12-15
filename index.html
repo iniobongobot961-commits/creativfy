@@ -209,6 +209,10 @@ input[type=range]{width:100%;accent-color:var(--brand);height:32px}
 .crcm .crk{display:block}.crk span button{background:none;border:0;color:#8a82a3;font-size:12px;padding:2px 0}.crk.new{background:#faf6ff}.crk>img{width:44px;height:44px;border-radius:8px;object-fit:cover}
 .crkin{display:flex;gap:6px;margin-top:8px}.crkin input{flex:1;min-width:0;width:100%;border:1px solid var(--line);border-radius:999px;padding:9px 12px;font-size:15px}
 .crchk{position:absolute;left:4px;top:4px;background:#f59e0b;color:#fff;font-size:10px;font-style:normal;font-weight:700;border-radius:6px;padding:1px 5px}
+.sth{margin:14px 0 6px;font-size:15px}.stgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.sttile{background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px;display:flex;flex-direction:column;gap:2px}.sttile b{font-size:20px}.sttile small{font-size:11px;color:#6b6385;line-height:1.2}
+.stl{font-size:12px;color:#6b6385;margin:10px 0 4px}.stbars{display:flex;gap:6px;align-items:flex-end;height:110px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px}
+.stbars>div{flex:1;height:100%;min-height:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:2px}.stbars i{display:block;width:70%;min-height:2px;max-height:calc(100% - 28px);border-radius:4px 4px 0 0}.stbars small{font-size:10px;color:#3b3355}.stbars em{font-size:10px;color:#8a82a3;font-style:normal}
 </style>
 </head>
 <body>
@@ -1355,17 +1359,17 @@ function makeVideo(snd){return new Promise((res,rej)=>{const mime=vidType(!!snd)
  rec.start(250);if(asrc){actx.resume();asrc.start()}const t0=performance.now();
  const step=now=>{if(vidCancel)return;const t=(now-t0)/1000;frame(Math.min(t,len));const b=$("vbar");if(b)b.style.width=Math.min(100,t/len*100)+"%";if(t<len)requestAnimationFrame(step);else setTimeout(()=>rec.state!=="inactive"&&rec.stop(),150)};
  requestAnimationFrame(step)})}
-async function videoFile(){const snd=await pickSound();let b=await makeVideo(snd);$("sheet").hidden=true;
+async function videoFile(){const snd=await pickSound();let b=await makeVideo(snd);ev("video");$("sheet").hidden=true;
  if(b.type.includes("mp4")){try{b=new Blob([defragMp4(await b.arrayBuffer())],{type:"video/mp4"})}catch(e){}}const ext=b.type.includes("mp4")?"mp4":"webm";return new File([b],fileName().replace(/\.png$/,"."+ext),{type:b.type})}
-async function shareVideo(){try{const f=await videoFile();
+async function shareVideo(){try{const f=await videoFile();ev("share");
   if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:st.title||"Creativfy"})}catch(e){if(e.name!=="AbortError")saveFile(f)}}else saveFile(f);
   if(f.name.endsWith(".webm"))toast("Your phone made a .webm video. If WhatsApp won't take it, update Chrome and try again.",5000)}
  catch(e){if(e.message!=="cancelled")toast(e.message,4000)}}
 function saveFile(f){const u=URL.createObjectURL(f),a=document.createElement("a");a.href=u;a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),6000);toast("Saved to your downloads")}
 $("picInstead").onclick=()=>sharePic();
-$("dlBtn").onclick=needDesign(async()=>{if(animOn()){try{saveFile(await videoFile())}catch(e){if(e.message!=="cancelled")toast(e.message,4000)}return}const b=await blob(),u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download=fileName();document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast("Saved to your downloads")});
+$("dlBtn").onclick=needDesign(async()=>{ev("download");if(animOn()){try{saveFile(await videoFile())}catch(e){if(e.message!=="cancelled")toast(e.message,4000)}return}const b=await blob(),u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download=fileName();document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast("Saved to your downloads")});
 $("shareBtn").onclick=needDesign(()=>animOn()?shareVideo():sharePic());
-async function sharePic(){const b=await blob(),f=new File([b],fileName(),{type:"image/png"});
+async function sharePic(){const b=await blob(),f=new File([b],fileName(),{type:"image/png"});ev("share");
  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:st.title||"Creativfy"})}catch(e){if(e.name!=="AbortError")toast("Sharing was blocked. Use Download instead.")}}
  else{const u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download=fileName();document.body.appendChild(a);a.click();a.remove();toast("Your phone can't share straight from here, so it was downloaded. Post it from your gallery.",4000)}}
 function thumbOf(){const c=document.createElement("canvas"),[W,H]=SIZE[st.size],k=240/Math.max(W,H);c.width=W*k;c.height=H*k;const x=c.getContext("2d");x.scale(k,k);draw(x,W,H,st);return c.toDataURL("image/jpeg",.75)}
@@ -1618,6 +1622,21 @@ async function crAdminOpen(status){
 }
 $("crBtn").onclick=creativesOpen;
 // 🎁 give someone Pro (owner only)
+// 📊 how Creativfy is doing (owner only)
+async function statsOpen(){let d;try{d=await post("/admin/stats",{pin:adminPin})}catch(e){return toast(e.message)}
+ const t=d.totals||{},S=d.series||{},c=d.creatives||{},n=x=>Number(x||0).toLocaleString("en-GB"),wk=a=>(a||[]).reduce((x,y)=>x+y,0);
+ const tile=(v,l)=>`<div class="sttile"><b>${n(v)}</b><small>${l}</small></div>`;
+ const chart=(a,col)=>{const m=Math.max(1,...a);return `<div class="stbars">${a.map((v,i)=>`<div><i style="height:${Math.round(v/m*68)+2}px;background:${col}" title="${v}"></i><small>${v}</small><em>${new Date(d.days[i]).toLocaleDateString("en-GB",{weekday:"narrow"})}</em></div>`).join("")}</div>`};
+ sheet(`<h2>📊 Stats</h2><p class="note" style="margin:0 0 10px">Numbers only. Nobody's designs or messages.</p>
+  <h3 class="sth">People</h3><div class="stgrid">${tile(wk(S.open),"phones opened it this week")}${tile((S.open||[])[6],"opened today")}${tile(d.accounts.total,"accounts")}${tile(d.accounts.today,"new accounts today")}${tile(d.accounts.week,"new this week")}${tile(d.active.today,"signed-in users today")}${tile(d.accounts.pro,"have Pro now")}</div>
+  <p class="stl">Phones opening Creativfy, last 7 days</p>${chart(S.open||[],"#7c3aed")}
+  <p class="stl">New accounts, last 7 days</p>${chart(S.signup||[],"#e11d48")}
+  <h3 class="sth">Designs</h3><div class="stgrid">${tile((S.share||[])[6],"shared today")}${tile((S.download||[])[6],"downloaded today")}${tile((S.video||[])[6],"videos today")}${tile(t.share,"shared in total")}${tile(t.download,"downloaded in total")}${tile(t.video,"videos in total")}</div>
+  <p class="stl">Designs shared, last 7 days</p>${chart(S.share||[],"#0ea5e9")}
+  <h3 class="sth">AI</h3><div class="stgrid">${tile(d.ai.today,"AI requests today")}</div>
+  <h3 class="sth">Creatives</h3><div class="stgrid">${tile(c.live,"live")}${tile(c.draft,"unfinished")}${tile(c.pending,"to check")}${tile(d.reacts,"reactions")}${tile(d.comments,"comments")}</div>
+  <button class="btn full" style="margin-top:12px" id="stRe">↻ Refresh</button><button class="btn full" style="margin-top:8px" data-close>Close</button>`);
+ $("sheetBox").classList.add("tall");crClose();$("stRe").onclick=statsOpen}
 function giftOpen(){
  sheet(`<h2>🎁 Give Pro</h2><p class="note" style="margin:0 0 10px">They need a Creativfy account first (Pro › Create an account). Type the phone number they signed up with.</p>
   <div class="auth"><input id="gPh" type="tel" inputmode="tel" placeholder="Their phone number, e.g. 0803 000 0000"></div>
@@ -1647,14 +1666,14 @@ $("setBtn").onclick=()=>{sheet(`<h2>Settings</h2>
   <div class="f"><label for="tcat">Category</label><select id="tcat">${[...new Set(["Church","Greetings","Celebration","Business","Love","Quotes","Pidgin","Sympathy",...server.map(t=>t.cat)])].map(c=>`<option>${esc(c)}</option>`).join("")}<option value="__new">New category…</option></select></div>
   <div class="f" id="newCatW" hidden><label for="newCat">New category name</label><input type="text" id="newCat" maxlength="30"></div>
   <button class="btn pri full" id="pubT">Save as template for everyone</button></div>
-  <button class="btn full" style="margin-top:8px" id="giftBtn">🎁 Give Pro</button><button class="btn full" style="margin-top:8px" id="crAdm2">🛡 Creatives to check</button>
+  <button class="btn full" style="margin-top:8px" id="giftBtn">🎁 Give Pro</button><button class="btn full" style="margin-top:8px" id="crAdm2">🛡 Creatives to check</button><button class="btn full" style="margin-top:8px" id="statsBtn">📊 Stats</button>
   <button class="btn full" style="margin-top:8px" id="leave">Leave template maker</button>`:""}
  <button class="btn full" style="margin-top:14px" data-close>Close</button>
  <p class="note" style="text-align:center;margin-top:14px">Creativfy by IniArt™ · © 2026 Iniobong Obot. All rights reserved.</p>`);
  $("vl").value=ls.get("srlang","en-NG");$("vl").onchange=e=>ls.set("srlang",e.target.value);
  if($("mk"))$("mk").onchange=e=>{ls.set("mark",e.target.checked);updateMark();render()};if($("mkPro"))$("mkPro").onclick=()=>proSheet();
  if(admin){$("tcat").onchange=e=>$("newCatW").hidden=e.target.value!=="__new";
-  $("giftBtn").onclick=giftOpen;$("crAdm2").onclick=()=>crAdminOpen("pending");
+  $("giftBtn").onclick=giftOpen;$("statsBtn").onclick=statsOpen;$("crAdm2").onclick=()=>crAdminOpen("pending");
   $("leave").onclick=()=>{admin=false;adminPin="";$("logo").querySelector(".admin-tag")?.remove();thumbs();$("sheet").hidden=true};
   $("pubT").onclick=async e=>{const name=$("tn").value.trim();let c=$("tcat").value;if(c==="__new")c=$("newCat").value.trim();if(!name)return toast("Give the template a name");if(!c)return toast("Give the new category a name");
    const t={name,cat:c,title:st.title,body:st.body,sign:st.sign};for(const k of STYLE_KEYS)if(st[k]!==undefined)t[k]=st[k];t.decoOn=st.decoOn;t.photo=await shrinkPhoto(st.photo,1080);t.dim=st.dim;t.bgimg=await shrinkPhoto(st.bgimg,1080);
@@ -1692,6 +1711,8 @@ let LAUNCH=null;
 const dlong=t=>new Date(t).toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"});
 const giftNote=()=>LAUNCH?`<div class="crhelp" style="margin:10px 0"><b>🎁 Launch gift:</b> create a free account now and get <b>Pro free until ${new Date(LAUNCH.until).toLocaleDateString("en-GB",{day:"numeric",month:"long"})}</b>. No payment, no card.</div>`:"";
 const soonNote=`<p class="crst wait" style="margin:10px 0">💳 Buying Pro opens soon. We'll let you know.</p>`;
+// 📊 count what happens (numbers only)
+const ev=k=>{try{fetch(API+"/ev",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({k}),keepalive:true}).catch(()=>{})}catch(e){}};
 function proSheet(){
  const perks=`<ul class="perks"><li>✅ No “Made with Creativfy” mark</li><li>✅ 200 AI designer turns a day</li><li>✅ 60 AI characters and backgrounds a day</li><li>✅ Much more AI help with words</li><li>✅ New premium packs and templates first</li></ul>`;
  if(user&&user.pro){sheet(`<h2>👑 You're Pro</h2><p class="note" style="margin:0">${user.owner?"Pro for as long as you like (owner).":`Pro until <b>${dlong(user.proUntil)}</b>.`}</p>${perks}
@@ -1731,7 +1752,7 @@ $("proBtn").onclick=()=>proSheet();
 // ---------- start ----------
 function loadServer(){fetch(API+"/templates").then(r=>r.json()).then(d=>{server=(d.templates||[]);ls.set("server",server);cats();thumbs()}).catch(()=>{server=ls.get("server",[]);cats();thumbs()})}
 server=ls.get("server",[]);
-if(!st.stickers)st.stickers=[];vv();updateMark();loadUser().then(checkReturn).then(()=>{const id=new URLSearchParams(location.search).get("c");if(id){history.replaceState(null,"",location.pathname);crView(id)}});
+if(!st.stickers)st.stickers=[];vv();updateMark();(()=>{const d=new Date().toISOString().slice(0,10);if(ls.get("evDay","")!==d){ls.set("evDay",d);ev("open")}})();loadUser().then(checkReturn).then(()=>{const id=new URLSearchParams(location.search).get("c");if(id){history.replaceState(null,"",location.pathname);crView(id)}});
 syncInputs();cats();render();thumbs();loadMy();myPanel();animate();
 (()=>{const sc=document.createElement("script");sc.src="stickers.js";sc.onload=()=>{packPanel();render();thumbs()};sc.onerror=()=>{};document.head.appendChild(sc);
  setTimeout(()=>{const s2=document.createElement("script");s2.src="packs.js";document.head.appendChild(s2)},900)})();loadFonts().then(()=>{render();thumbs()});loadServer();
