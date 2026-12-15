@@ -246,6 +246,7 @@ input[type=range]{width:100%;accent-color:var(--brand);height:32px}
 .crwho{display:flex;align-items:center;gap:6px;width:100%;background:none;border:0;color:inherit;font:inherit;font-size:13px;font-weight:600;padding:2px 12px 10px;text-align:left}.crwe{letter-spacing:-2px}.crcar2{margin-left:auto;color:var(--th-acc,#7c3aed);transition:transform .2s}.crwho.open .crcar2{transform:rotate(180deg)}
 .crwl{padding:0 12px 10px}.crwp{display:flex;align-items:center;gap:8px;padding:5px 0;font-size:14px}.crwp span{font-size:18px}.crwp small{margin-left:auto;color:#8a82a3}
 .pcred{font-size:11px;color:#8a82a3;text-decoration:none;margin-top:4px}.tpl{position:relative}.tphoto{position:absolute;top:6px;left:6px;font-style:normal;font-size:12px;background:rgba(255,255,255,.9);border-radius:999px;padding:1px 5px}
+.crhelpline{font-size:12px;color:var(--th-sub,#8a82a3);text-align:center;margin:14px 0 6px}.crhelpline .linkb{font-size:12px;padding:0;text-decoration:underline}.crcomp{margin:4px 0;font-size:13px;background:#fff7ed;border-radius:8px;padding:6px 8px;color:#7c2d12}
 </style>
 </head>
 <body>
@@ -1552,6 +1553,13 @@ async function crLoad(){const box=$("crList");if(!box)return;box.innerHTML='<p c
  if(user&&$("crMine")){try{const m=await getJSON("/creative/mine");const n=m.creative&&m.creative.newComments;if(n&&$("crMine"))$("crMine").innerHTML=`⭐ My creative profile <span class="crbell">🔔 ${n}</span>`;else if(m.creative&&$("crMine"))$("crMine").textContent="⭐ My creative profile"}catch(e){}}}
 const needLogin=t=>{if(user)return false;toast(t||"Log in or create a free account first.",3500);proSheet();return true};
 const ago=t=>{const s=(Date.now()-t)/1000;return s<60?"now":s<3600?Math.floor(s/60)+"m":s<86400?Math.floor(s/3600)+"h":Math.floor(s/86400)+"d"};
+// a complaint about a creative goes to the owner's "Creatives to check" list
+function crComplain(c){if(needLogin("Log in first so we can follow up on your complaint."))return;
+ sheet(`<h2>Contact Creativfy</h2><p class="note" style="margin:0 0 10px">Tell us what happened with <b>${esc(c.name)}</b>. Only the Creativfy team sees this.</p>
+  <div class="auth"><textarea id="cpT" rows="5" maxlength="200" placeholder="e.g. They took my money and didn't deliver"></textarea><button class="btn pri full" id="cpGo">Send to Creativfy</button></div>
+  <button class="btn full" style="margin-top:8px" id="cpBack">Back</button>`);crClose();$("cpBack").onclick=()=>crView(c.id);
+ $("cpGo").onclick=async()=>{const t=$("cpT").value.trim();if(t.length<5)return toast("Please tell us a little more.");
+  try{await post("/creative/report",{kind:"creative",id:c.id,reason:t});toast("Thank you. The Creativfy team will look into it.",4000);crView(c.id)}catch(e){toast(e.message)}}}
 async function crReport(kind,id){if(needLogin("Log in first to report something."))return;
  const why=prompt("What's wrong with it? (e.g. nude, rude, scam, stolen work)","");if(why===null)return;
  try{await post("/creative/report",{kind,id,reason:why});toast("Thanks. We'll check it. If several people report it, it's hidden straight away.",4000)}catch(e){toast(e.message)}}
@@ -1613,12 +1621,12 @@ async function crView(id){
   <div class="crlinks">${wa&&!c.yours?`<a class="crwab" href="https://wa.me/${wa}?text=${encodeURIComponent("Hello "+c.name+", I found you on Creativfy.")}" target="_blank" rel="noopener">${WA_SVG} WhatsApp</a>`:""}<button class="btn" id="crShr">🔗 ${c.yours?"Share my profile":"Share"}</button>${c.instagram?`<a class="btn" href="https://instagram.com/${encodeURIComponent(c.instagram)}" target="_blank" rel="noopener">📷 @${esc(c.instagram)}</a>`:""}${(c.links||[]).map(l=>`<a class="btn" href="${esc(l)}" target="_blank" rel="noopener">▶ ${esc(host(l))}</a>`).join("")}</div>
   <div class="crposts">${(c.media||[]).map(m=>`<div class="crpost">${m.kind==="video"?`<video src="${crUrl(m.url)}" controls playsinline preload="metadata"></video>`:`<img src="${crUrl(m.url)}" loading="lazy" alt="Work by ${esc(c.name)}" data-big="${crUrl(m.url)}">`}${m.caption?`<p class="crcap">${esc(m.caption)}</p>`:""}${crBar(m)}</div>`).join("")||'<p class="note">No work posted yet.</p>'}</div>
   <p class="note">Agree on the price and details before any work, and meet in safe places. Creativfy lists creatives but isn't part of your deal.</p>
-  ${c.yours?"":`<button class="linkb" id="crRepP" style="color:#b3261e">⚑ Report this profile</button>`}
+  ${c.yours?"":`<p class="crhelpline">Any complaints? <button class="linkb" id="crRepP">Contact Creativfy</button></p>`}
   <button class="btn full" data-close>Close</button>
 `);
  $("sheetBox").classList.add("tall");applyTheme($("sheetBox"),c.theme);$("sheetBox").scrollTop=0;crClose();$("crBack").onclick=creativesOpen;if($("crEdit"))$("crEdit").onclick=crMineOpen;
  $("sheetBox").querySelectorAll("[data-big]").forEach(im=>im.onclick=()=>window.open(im.dataset.big,"_blank"));
- $("crShr").onclick=()=>crShare(c,c.yours);crWire($("sheetBox"));if($("crRepP"))$("crRepP").onclick=()=>crReport("creative",c.id);
+ $("crShr").onclick=()=>crShare(c,c.yours);crWire($("sheetBox"));if($("crRepP"))$("crRepP").onclick=()=>crComplain(c);
 }
 const crJpeg=(f,max=1600,q=.82)=>new Promise((ok,no)=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?ok(b):no(new Error("photo")),"image/jpeg",q)};im.onerror=()=>{URL.revokeObjectURL(u);no(new Error("That photo can't be opened."))};im.src=u});
 const vidLen=f=>new Promise(ok=>{const v=document.createElement("video"),u=URL.createObjectURL(f);v.preload="metadata";v.onloadedmetadata=()=>{URL.revokeObjectURL(u);ok(v.duration)};v.onerror=()=>{URL.revokeObjectURL(u);ok(0)};v.src=u});
@@ -1738,9 +1746,9 @@ async function crAdminOpen(status){
   <p class="note" style="margin:0 0 8px">Profiles go live by themselves. Here you only see what the AI check or 3 reports held back, plus everyone else if you want to look.</p>
   <div class="ichips">${[["pending","To check"],["live","Live"],["draft","Unfinished"],["hidden","Hidden"]].map(([k,l])=>`<button class="chip ${status===k?"on":""}" data-st="${k}">${l} (${n(k)})</button>`).join("")}</div>
   ${posts}${coms}
-  ${(d.creatives||[]).map(c=>`<div class="cradm"><b>${esc(c.name)}${c.featured?" ⭐":""}</b><small>${esc(c.skill||"")} · ${esc(c.city||"")}, ${esc(c.country||"")} · ${esc(c.phone)} · WhatsApp ${esc(c.whatsapp||"")}${c.reports?` · ⚑ Reported by ${c.reports}`:""}</small>${c.note&&status==="pending"?`<small>${esc(c.note)}</small>`:""}${c.bio?`<p>${esc(c.bio)}</p>`:""}
+  ${(d.creatives||[]).map(c=>`<div class="cradm"><b>${esc(c.name)}${c.featured?" ⭐":""}</b><small>${esc(c.skill||"")} · ${esc(c.city||"")}, ${esc(c.country||"")} · ${esc(c.phone)} · WhatsApp ${esc(c.whatsapp||"")}${c.reports?` · ⚑ Reported by ${c.reports}`:""}</small>${c.note&&status==="pending"?`<small>${esc(c.note)}</small>`:""}${(c.complaints||[]).map(t=>`<p class="crcomp">💬 “${esc(t)}”</p>`).join("")}${c.bio?`<p>${esc(c.bio)}</p>`:""}
    <div class="crgal mine">${c.avatar?`<img src="${crUrl(c.avatar)}" alt="">`:""}${(c.media||[]).slice(0,6).map(m=>m.kind==="video"?`<video src="${crUrl(m.url)}" muted playsinline preload="metadata" controls></video>`:`<img src="${crUrl(m.url)}" alt="">`).join("")}</div>
-   <div class="cracts">${status==="pending"||status==="hidden"?`<button class="btn pri" data-act="approve" data-id="${esc(c.id)}">✓ It's fine, show it</button>`:""}
+   <div class="cracts">${status==="pending"&&c.status==="live"?`<button class="btn pri" data-act="approve" data-id="${esc(c.id)}">✓ Done, clear complaint</button>`:status==="pending"||status==="hidden"?`<button class="btn pri" data-act="approve" data-id="${esc(c.id)}">✓ It's fine, show it</button>`:""}
    ${status==="live"?`<button class="btn" data-act="${c.pick?"unfeature":"feature"}" data-id="${esc(c.id)}">${c.pick?"Remove ⭐":"⭐ Feature"}</button>`:""}${status!=="hidden"&&status!=="draft"?`<button class="btn" data-act="hide" data-id="${esc(c.id)}">Hide</button>`:""}<button class="btn" data-act="delete" data-id="${esc(c.id)}" style="color:#b3261e">Delete</button></div></div>`).join("")||(posts||coms?"":`<p class="note">Nothing here. 🎉</p>`)}
   <button class="btn full" style="margin-top:8px" data-close>Close</button>`);
  $("sheetBox").classList.add("tall");crClose();$("crBack").onclick=creativesOpen;
