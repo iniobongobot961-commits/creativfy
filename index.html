@@ -1053,13 +1053,14 @@ let clrStage=0,clrOrig=null,clrSnap="";
 function clrBtn(){const b=$("vClear");if(!b)return;if(clrStage&&JSON.stringify(st)!==clrSnap){clrStage=0;clrOrig=null}
  const full=clrStage===2;b.textContent=full?"↺":"✕";b.classList.toggle("back",full);
  b.setAttribute("aria-label",full?"Bring the design back":clrStage===1?"Remove the picture too":"Remove the words")}
-$("vClear").onclick=()=>{
+$("vClear").onclick=()=>{try{clrTap()}catch(e){console.error(e);clrStage=0;clrBtn()}};
+function clrTap(){
  if(clrStage&&JSON.stringify(st)!==clrSnap){clrStage=0;clrOrig=null}
  if(clrStage===2){st=clrOrig;clrStage=0;clrOrig=null;sel=-1;try{selUI();syncInputs()}catch(e){}changed();try{thumbs()}catch(e){}toast("Your design is back");return}
- if(clrStage===0){clrOrig=JSON.parse(JSON.stringify(st));st.title="";st.body="";st.sign="";if(st.cells)st.cells=st.cells.map(c=>typeof c==="string"?"":c);st.stickers=(st.stickers||[]).filter(t=>!t.text);clrStage=1;toast("Words removed. Tap ✕ again to remove the picture.")}
+ if(clrStage===0){clrOrig=JSON.parse(JSON.stringify(st));st.title="";st.body="";st.sign="";st.stickers=(st.stickers||[]).filter(t=>!t.text);clrStage=1;toast("Words removed. Tap ✕ again to remove the picture.")}
  else{st.photo=null;st.photos=[];st.bgimg=null;st.stickers=[];st.decoOn=false;st.frame=null;st.bg={type:"solid",c:["#ffffff"]};st.lay="";clrStage=2;$("newDesign").click();toast("Space cleared. Tap ↺ to bring it all back.")}
  sel=-1;try{selUI();syncInputs()}catch(e){}
- clrSnap=JSON.stringify(st);render();clearTimeout(saveT);saveT=setTimeout(()=>ls.set("current",st),400);clrBtn()};
+ clrSnap=JSON.stringify(st);render();clearTimeout(saveT);saveT=setTimeout(()=>ls.set("current",st),400);clrBtn()}
 let busy=false;
 async function create(text){text=(text||"").trim();if(!text)return status("Say or type what you want first.",true);if(busy)return;busy=true;
  const fresh=!chat.length;$("goBtn").disabled=true;status(fresh?"Designing it for you…":"Making the change…");$("dchat").hidden=false;$("aiSay").innerHTML="<b>Working on it…</b>";
