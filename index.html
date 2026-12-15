@@ -190,6 +190,8 @@ input[type=range]{width:100%;accent-color:var(--brand);height:32px}
 .auth select,.auth textarea{width:100%;border:1px solid var(--line);border-radius:12px;padding:11px 12px;font-size:16px;margin-bottom:8px;background:#fff}.auth textarea{resize:vertical}
 .crlinks a.btn,a.crwa{text-decoration:none;color:inherit}a.crwa{color:#fff}
 .sback{position:sticky;top:0;float:left;z-index:5;width:40px;height:40px;margin:-4px 10px 4px -4px;border-radius:50%;background:#fff;border:1px solid var(--line);font-size:26px;line-height:1;font-weight:700;display:grid;place-items:center;box-shadow:0 2px 8px rgba(27,21,48,.12)}
+.vwrap{position:relative;display:inline-block;line-height:0}.vclear.back{background:#7c3aed;color:#fff;border-color:#7c3aed;font-size:18px}.vclear{position:absolute;top:-10px;right:-10px;width:32px;height:32px;border-radius:50%;background:#fff;border:1px solid var(--line);box-shadow:0 2px 8px rgba(27,21,48,.2);font-size:15px;font-weight:800;line-height:1;display:grid;place-items:center;color:#1b1530}
+.tundo{margin-left:10px;background:#fff;color:#1b1530;border-radius:999px;padding:4px 12px;font-weight:700}
 </style>
 </head>
 <body>
@@ -207,7 +209,7 @@ input[type=range]{width:100%;accent-color:var(--brand);height:32px}
   </div>
  </header>
 
- <div class="stage"><canvas id="view" aria-label="Your design preview"></canvas></div>
+ <div class="stage"><div class="vwrap"><canvas id="view" aria-label="Your design preview"></canvas><button class="vclear" id="vClear" aria-label="Clear this design and start a new one">✕</button></div></div>
 
  <div class="voice">
   <button class="mic" id="mic" aria-label="Speak your design"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
@@ -924,7 +926,7 @@ $("charMic").onclick=()=>longListen($("charMic"),$("charAsk"),t=>{$("charAsk").v
 $("bulletBtn").onclick=()=>{const b=$("tBody");b.value=(b.value.replace(/\s+$/,"")+(b.value.trim()?"\n":"")+"• ");st.body=b.value;b.focus();changed()};
 
 function render(t){const[W,H]=SIZE[st.size];const scale=Math.min(2,(window.devicePixelRatio||1))*Math.min(1,520/W);view.width=Math.round(W*scale);view.height=Math.round(H*scale);vc.setTransform(scale,0,0,scale,0,0);draw(vc,W,H,st,{sel,t:(st.fx&&st.fx!=="none")?(t==null?1e6:t):null})}
-let saveT;function changed(){render();clearTimeout(saveT);saveT=setTimeout(()=>{if(!ls.set("current",st)){ls.set("current",{...st,photo:null,bgimg:null,photos:[]})}},400)}
+let saveT;function changed(){render();try{clrBtn()}catch(e){}clearTimeout(saveT);saveT=setTimeout(()=>{if(!ls.set("current",st)){ls.set("current",{...st,photo:null,bgimg:null,photos:[]})}},400)}
 function full(){const[W,H]=SIZE[st.size],c=document.createElement("canvas");c.width=W;c.height=H;draw(c.getContext("2d"),W,H,st);return c}
 
 // fonts arrive late from Google: redraw when they do
@@ -1045,6 +1047,19 @@ $("refFile").onchange=e=>{const f=e.target.files[0];e.target.value="";if(!f)retu
   ref={img:c.toDataURL("image/jpeg",.8),palette:palette(i),tall:i.height/i.width>1.35,wide:i.width/i.height>1.4};refUI();$("aiSay").innerHTML="<b>Got your picture.</b> Now tell me what to make with it.";$("dchat").hidden=false;$("ask").focus()};i.src=r.result};r.readAsDataURL(f)};
 $("refX").onclick=()=>{ref=null;refUI()};
 $("newDesign").onclick=()=>{if(credOn){credOn=false;updateMark();render()}chat=[];ref=null;refUI();$("dchat").hidden=true;$("ask").placeholder="Describe your design… e.g. gold wedding thank-you card for Status";toast("Starting fresh. Describe your new design.")};
+// ✕ on the design, in steps: 1st tap clears the words, 2nd tap clears the picture (empty space),
+// then it turns into ↺ and one more tap brings the whole design back.
+let clrStage=0,clrOrig=null,clrSnap="";
+function clrBtn(){const b=$("vClear");if(!b)return;if(clrStage&&JSON.stringify(st)!==clrSnap){clrStage=0;clrOrig=null}
+ const full=clrStage===2;b.textContent=full?"↺":"✕";b.classList.toggle("back",full);
+ b.setAttribute("aria-label",full?"Bring the design back":clrStage===1?"Remove the picture too":"Remove the words")}
+$("vClear").onclick=()=>{
+ if(clrStage&&JSON.stringify(st)!==clrSnap){clrStage=0;clrOrig=null}
+ if(clrStage===2){st=clrOrig;clrStage=0;clrOrig=null;sel=-1;try{selUI();syncInputs()}catch(e){}changed();try{thumbs()}catch(e){}toast("Your design is back");return}
+ if(clrStage===0){clrOrig=JSON.parse(JSON.stringify(st));st.title="";st.body="";st.sign="";if(st.cells)st.cells=st.cells.map(c=>typeof c==="string"?"":c);st.stickers=(st.stickers||[]).filter(t=>!t.text);clrStage=1;toast("Words removed. Tap ✕ again to remove the picture.")}
+ else{st.photo=null;st.photos=[];st.bgimg=null;st.stickers=[];st.decoOn=false;st.frame=null;st.bg={type:"solid",c:["#ffffff"]};st.lay="";clrStage=2;$("newDesign").click();toast("Space cleared. Tap ↺ to bring it all back.")}
+ sel=-1;try{selUI();syncInputs()}catch(e){}
+ clrSnap=JSON.stringify(st);render();clearTimeout(saveT);saveT=setTimeout(()=>ls.set("current",st),400);clrBtn()};
 let busy=false;
 async function create(text){text=(text||"").trim();if(!text)return status("Say or type what you want first.",true);if(busy)return;busy=true;
  const fresh=!chat.length;$("goBtn").disabled=true;status(fresh?"Designing it for you…":"Making the change…");$("dchat").hidden=false;$("aiSay").innerHTML="<b>Working on it…</b>";
