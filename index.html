@@ -6,7 +6,7 @@
 <script>/* phones in "Desktop site" mode: scale the app up so it still fills the screen */
 (function(){function fit(){var d=document.documentElement,sw=Math.min(screen.width,screen.height),touch=matchMedia("(pointer:coarse)").matches;
  d.style.zoom="";if(touch&&sw&&sw<700&&innerWidth>sw*1.4){var z=Math.min(3,innerWidth/Math.min(560,innerWidth>innerHeight?screen.height||sw:sw));d.style.zoom=z.toFixed(3)}}
- fit();addEventListener("resize",fit);addEventListener("orientationchange",function(){setTimeout(fit,300)})})();</script>
+ fit();addEventListener("resize",function(){fit();if(window.vv)try{vv()}catch(e){}});addEventListener("orientationchange",function(){setTimeout(fit,300)})})();</script>
 <title>Creativfy by IniArt™</title>
 <meta name="description" content="Design beautiful short write-ups with templates and fonts, or just speak what you want, then share to WhatsApp Status, Instagram and more.">
 <meta name="theme-color" content="#1b1530">
@@ -122,9 +122,9 @@ input[type=range]{width:100%;accent-color:var(--brand);height:32px}
 .bar .btn{white-space:nowrap;font-size:15px;padding:0 10px}
 
 .sheet{position:fixed;inset:0;background:rgba(27,21,48,.55);z-index:20;display:flex;align-items:flex-end;justify-content:center}
-.sheet .box{background:var(--bg);width:min(560px,100%);max-height:88vh;overflow:auto;border-radius:22px 22px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom))}
+.sheet .box{background:var(--bg);width:min(560px,100%);max-height:calc(var(--vvh,100vh)*.88);overflow:auto;border-radius:22px 22px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom))}
 .sheet h2{margin:0 0 4px;font-size:20px}
-.sheet .box.tall{height:92vh;max-height:92vh;display:flex;flex-direction:column;padding-bottom:0}
+.sheet .box.tall{height:calc(var(--vvh,100vh)*.92);max-height:calc(var(--vvh,100vh)*.92);display:flex;flex-direction:column;padding-bottom:0}
 .isearch{display:flex;gap:8px;margin:8px 0}
 .isearch input{flex:1;min-width:0;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:16px;background:var(--card);color:var(--ink)}
 .ichips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none;flex:none}
@@ -206,7 +206,7 @@ input[type=range]{width:100%;accent-color:var(--brand);height:32px}
 .auth .need,.crav.need{border-color:#f0a3b4!important;box-shadow:0 0 0 2px #fde2e8}
 .crhelp{background:#f5f0ff;border:1px solid #e0d4fb;border-radius:12px;padding:10px 12px;font-size:14px;margin:0 0 10px;line-height:1.4}.crhelp small{color:#7a7191}
 .crposts{display:flex;flex-direction:column;gap:14px;margin:12px 0}.crpost{max-width:100%;min-width:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff}
-.crpost img,.crpost video{width:100%;display:block;max-height:70vh;object-fit:contain;background:#111}.crcap{margin:8px 12px 0;font-size:14px}
+.crpost img,.crpost video{width:100%;display:block;max-height:calc(var(--vvh,100vh)*.7);object-fit:contain;background:#111}.crcap{margin:8px 12px 0;font-size:14px}
 .crbar{display:flex;flex-wrap:wrap;gap:4px;padding:8px;align-items:center}.crr{flex:none;border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 9px;font-size:16px;display:flex;gap:3px;align-items:center;min-height:36px}
 .crr small{font-size:12px;color:#5b5372;font-weight:700}.crr.on{background:#f1eaff;border-color:#b79cf5}.crf{margin-left:auto;color:#9a92ad;font-size:14px}
 .crcm{padding:0 12px 10px;border-top:1px solid var(--line)}.crk{padding:8px 0;border-bottom:1px solid #f0edf5;font-size:14px;display:flex;gap:10px}.crk>div{flex:1}.crk p{margin:2px 0}.crk small{color:#8a82a3}
@@ -1814,7 +1814,7 @@ let taps=0,tapT;$("logo").onclick=()=>{taps++;clearTimeout(tapT);tapT=setTimeout
  $("pinGo").onclick=async()=>{const pin=$("pin").value;try{await post("/admin/check",{pin});admin=true;adminPin=pin;$("logo").insertAdjacentHTML("beforeend",'<span class="admin-tag">MAKER</span>');thumbs();$("setBtn").click();toast("Template maker is on. Design something, then save it in Settings.")}catch(e){toast(e.message==="Failed to fetch"?"No connection to the server":e.message)}}};
 
 // ---------- phone layout: keep the preview small while typing ----------
-function vv(){const h=(window.visualViewport?visualViewport.height:innerHeight);document.documentElement.style.setProperty("--vvh",h+"px");document.documentElement.style.setProperty("--dockh",$("dock").offsetHeight+"px")}
+function vv(){const z=parseFloat(document.documentElement.style.zoom)||1,h=(window.visualViewport?visualViewport.height:innerHeight)/z;document.documentElement.style.setProperty("--vvh",h+"px");document.documentElement.style.setProperty("--dockh",$("dock").offsetHeight+"px")}
 (window.visualViewport||window).addEventListener("resize",()=>{vv();render()});
 const isField=el=>el&&el.matches&&el.matches(".panel input[type=text],.panel textarea,.panel input:not([type]),.panel select,#tn,#newCat");
 document.addEventListener("focusin",e=>{if(isField(e.target)){document.body.classList.add("typing");vv();setTimeout(()=>{vv();e.target.scrollIntoView({block:"nearest"})},350)}});
