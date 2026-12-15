@@ -238,6 +238,9 @@ input[type=range]{width:100%;accent-color:var(--brand);height:32px}
 .thfonts{display:flex;gap:6px;overflow-x:auto;overflow-y:hidden;padding:4px 2px 8px;min-height:52px;align-items:center;scrollbar-width:none}.thfonts .chip{flex:none;font-size:17px;line-height:1.3;padding:8px 14px;height:auto;min-height:40px;white-space:nowrap}
 .thacc{display:flex;gap:8px;flex-wrap:wrap}.thacc button{width:34px;height:34px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #ddd;font-size:9px;color:#fff;font-weight:800}.thacc button.on{box-shadow:0 0 0 3px #7c3aed}
 .thprev{border-radius:16px;padding:12px;border:1px solid var(--line);margin-bottom:6px}.thprev .crhead{margin:0 0 8px}.thprev h2{font-size:22px}.thprev .crlinks{display:flex;gap:6px}
+.btn.off{opacity:.55}.shake{animation:shk .5s}@keyframes shk{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.crwho{background:none;border:0;color:var(--th-acc,#7c3aed);font:inherit;font-size:13px;font-weight:700;padding:0 12px 8px;text-align:left}
+.crwl{padding:0 12px 10px}.crwp{display:flex;align-items:center;gap:8px;padding:5px 0;font-size:14px}.crwp span{font-size:18px}.crwp small{margin-left:auto;color:#8a82a3}
 </style>
 </head>
 <body>
@@ -1513,7 +1516,7 @@ async function crReport(kind,id){if(needLogin("Log in first to report something.
  const why=prompt("What's wrong with it? (e.g. nude, rude, scam, stolen work)","");if(why===null)return;
  try{await post("/creative/report",{kind,id,reason:why});toast("Thanks. We'll check it. If several people report it, it's hidden straight away.",4000)}catch(e){toast(e.message)}}
 let crEmo=["❤️","🔥","👏","😍"];
-function crBar(m){return `<div class="crbar" data-mid="${esc(m.id)}">${crEmo.map(e=>`<button class="crr ${m.mine===e?"on":""}" data-emo="${e}">${e}<small>${(m.reacts||{})[e]||""}</small></button>`).join("")}<button class="crr crc" data-cm="${esc(m.id)}">💬<small>${m.comments||""}</small></button><button class="crr crf" data-rep="${esc(m.id)}" aria-label="Report this post">⚑</button></div><div class="crcm" id="cm_${esc(m.id)}" hidden></div>`}
+function crBar(m){return `<div class="crbar" data-mid="${esc(m.id)}">${crEmo.map(e=>`<button class="crr ${m.mine===e?"on":""}" data-emo="${e}">${e}<small>${(m.reacts||{})[e]||""}</small></button>`).join("")}<button class="crr crc" data-cm="${esc(m.id)}">💬<small>${m.comments||""}</small></button><button class="crr crf" data-rep="${esc(m.id)}" aria-label="Report this post">⚑</button></div><button class="crwho" data-who="${esc(m.id)}" ${Object.values(m.reacts||{}).reduce((a,b)=>a+b,0)?"":"hidden"}>See who reacted</button><div class="crwl" id="wl_${esc(m.id)}" hidden></div><div class="crcm" id="cm_${esc(m.id)}" hidden></div>`}
 async function crComments(mid,box){box.hidden=false;box.innerHTML='<p class="note">Loading…</p>';
  let L=[];try{L=(await getJSON("/comments/"+mid)).comments||[]}catch(e){box.innerHTML='<p class="note">Couldn\'t load comments.</p>';return}
  box.innerHTML=`${L.map(k=>`<div class="crk"><b>${esc(k.name)}</b> <small>${ago(k.created)}</small><p>${esc(k.text)}</p><span>${k.canDelete?`<button data-kdel="${esc(k.id)}">Delete</button>`:`<button data-krep="${esc(k.id)}">⚑ Report</button>`}</span></div>`).join("")||'<p class="note">No comments yet. Be the first.</p>'}
@@ -1526,9 +1529,12 @@ async function crComments(mid,box){box.hidden=false;box.innerHTML='<p class="not
 function crWire(root){
  root.querySelectorAll(".crbar").forEach(bar=>{const mid=bar.dataset.mid;
   bar.querySelectorAll("[data-emo]").forEach(b=>b.onclick=async()=>{if(needLogin("Log in or create a free account to react."))return;
-   try{const d=await post("/creative/react",{mid,emoji:b.dataset.emo});bar.querySelectorAll("[data-emo]").forEach(x=>{const e=x.dataset.emo;x.classList.toggle("on",d.mine===e);x.querySelector("small").textContent=(d.reacts||{})[e]||""})}catch(e){toast(e.message)}});
+   try{const d=await post("/creative/react",{mid,emoji:b.dataset.emo});bar.querySelectorAll("[data-emo]").forEach(x=>{const e=x.dataset.emo;x.classList.toggle("on",d.mine===e);x.querySelector("small").textContent=(d.reacts||{})[e]||""});const w=bar.parentNode.querySelector(`[data-who="${mid}"]`),tot=Object.values(d.reacts||{}).reduce((a,b)=>a+b,0);if(w){w.hidden=!tot;const l=$("wl_"+mid);if(l&&!l.hidden){l.hidden=true;w.textContent="See who reacted"}}}catch(e){toast(e.message)}});
   bar.querySelector("[data-cm]").onclick=()=>{const box=$("cm_"+mid);if(!box.hidden){box.hidden=true;return}crComments(mid,box)};
-  bar.querySelector("[data-rep]").onclick=()=>crReport("media",mid)})}
+  bar.querySelector("[data-rep]").onclick=()=>crReport("media",mid)});
+ root.querySelectorAll("[data-who]").forEach(b=>b.onclick=async()=>{const box=$("wl_"+b.dataset.who);if(!box.hidden){box.hidden=true;b.textContent="See who reacted";return}
+  box.hidden=false;box.innerHTML='<p class="note">Loading…</p>';b.textContent="Hide";
+  try{const L=(await getJSON("/reacts/"+b.dataset.who)).people||[];box.innerHTML=L.length?L.map(x=>`<div class="crwp"><span>${x.emoji}</span><b>${esc(x.name)}</b><small>${ago(x.created)}</small></div>`).join(""):'<p class="note">No reactions yet.</p>'}catch(e){box.innerHTML='<p class="note">Couldn\'t load. Try again.</p>'}})}
 const crLink=id=>location.origin+location.pathname+"?c="+encodeURIComponent(id);
 async function crShare(c,mine){const url=crLink(c.id),text=mine?`See my work on Creativfy 📸 ${c.name} · ${c.skill} in ${c.city}. Book me on WhatsApp from my page:`:`Check out ${c.name} (${c.skill}, ${c.city}) on Creativfy:`;
  if(navigator.share){try{await navigator.share({title:c.name+" on Creativfy",text,url});return}catch(e){if(e.name==="AbortError")return}}
@@ -1637,7 +1643,7 @@ async function crMineOpen(){
   const bl=$("cfB").value.trim().length;
   if(m.length){h.hidden=false;h.innerHTML=`<b>✨ ${m.length===1?"One more thing":"Almost there"}</b> ${esc(CR_ASK[m[0]])}${m[0]==="bio"&&bl?` <small>(${bl}/30 letters)</small>`:""}${m.length>1?`<small> · ${m.length} things left</small>`:""}`}
   else{h.hidden=c.status==="live";h.innerHTML="<b>✅ All set.</b> Tap Publish and your profile goes live straight away."}
-  b.disabled=!!m.length;b.textContent=c.status==="live"?"Save changes":m.length?"Fill the ✱ items to publish":"Publish my profile"};
+  b.disabled=false;b.classList.toggle("off",!!m.length);b.textContent=m.length?`Fill the ✱ items to ${c.status==="live"?"save":"publish"}`:c.status==="live"?"Save changes":"Publish my profile"};
  ["cfN","cfS","cfC","cfW","cfB"].forEach(i=>{$(i).oninput=()=>{check();thUI()};$(i).onchange=()=>{check();thUI()}});check();
  $("cfAvB").onclick=()=>$("cfAv").click();
  $("cfAv").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
@@ -1645,7 +1651,9 @@ async function crMineOpen(){
    $("cfAvB").classList.add("busy");await crUpload("avatar",small,"image/jpeg",null,[await crJpeg(small,384,.7)]);toast("Profile picture updated");crMineOpen()}catch(err){$("cfAvB").classList.remove("busy");toast(err.message,4000)}};
  $("cfBioAI").onclick=async e=>{const t=$("cfB").value.trim();if(t.length<5)return toast("Write a few words about your work first, then I'll polish them.",3500);const b=e.target,old=b.textContent;b.disabled=true;b.textContent="✨ Writing…";
   try{const r=await post("/rewrite",{text:`${$("cfS").value||"Creative"} in ${$("cfC").value||"Nigeria"}. ${t}`,how:"bio"});if(r.text){$("cfB").value=r.text.slice(0,600);check();toast("Here's a tidier version. Change anything you like.")}}catch(err){toast(err.message)}b.disabled=false;b.textContent=old};
- $("cfSave").onclick=async e=>{const b=e.target;b.disabled=true;
+ $("cfSave").onclick=async e=>{const b=e.target,m=crMissing(form(),hasAv);
+  if(m.length){const el=$({avatar:"cfAvB",name:"cfN",skill:"cfS",city:"cfC",whatsapp:"cfW",bio:"cfB"}[m[0]]);el.scrollIntoView({block:"center",behavior:"smooth"});el.classList.add("shake");setTimeout(()=>el.classList.remove("shake"),600);if(m[0]!=="avatar"&&el.focus)setTimeout(()=>el.focus(),350);return toast(CR_ASK[m[0]],3500)}
+  b.disabled=true;b.textContent="Saving…";
   try{const r=await post("/creative/mine",form());
    if(crAvPending){try{await crUpload("avatar",crAvPending,"image/jpeg",null,[await crJpeg(crAvPending,384,.7)])}catch(err){toast(err.message,4000)}crAvPending=null}
    const st=(await getJSON("/creative/mine")).creative||r.creative||{};
