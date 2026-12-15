@@ -211,7 +211,7 @@ input[type=range]{width:100%;accent-color:var(--brand);height:32px}
 .crr small{font-size:12px;color:#5b5372;font-weight:700}.crr.on{background:#f1eaff;border-color:#b79cf5}.crf{margin-left:auto;color:#9a92ad;font-size:14px}
 .crcm{padding:0 12px 10px;border-top:1px solid var(--line)}.crk{padding:8px 0;border-bottom:1px solid #f0edf5;font-size:14px;display:flex;gap:10px}.crk>div{flex:1}.crk p{margin:2px 0}.crk small{color:#8a82a3}
 .crcm .crk{display:block}.crk span button{background:none;border:0;color:#8a82a3;font-size:12px;padding:2px 0}.crk.new{background:#faf6ff}.crk>img{width:44px;height:44px;border-radius:8px;object-fit:cover}
-.crkin{display:flex;gap:6px;margin-top:8px}.crkin input{flex:1;min-width:0;width:100%;border:1px solid var(--line);border-radius:999px;padding:9px 12px;font-size:15px}
+.crkin{display:flex;gap:6px;margin-top:8px}.crkname{flex:1;min-width:0;border:1px solid var(--line);border-radius:999px;padding:9px 12px;font-size:15px}.crkin input{flex:1;min-width:0;width:100%;border:1px solid var(--line);border-radius:999px;padding:9px 12px;font-size:15px}
 .crchk{position:absolute;left:4px;top:4px;background:#f59e0b;color:#fff;font-size:10px;font-style:normal;font-weight:700;border-radius:6px;padding:1px 5px}
 .sth{margin:14px 0 6px;font-size:15px}.stgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .sttile{background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px;display:flex;flex-direction:column;gap:2px}.sttile b{font-size:20px}.sttile small{font-size:11px;color:#6b6385;line-height:1.2}
@@ -1105,7 +1105,9 @@ function fxPanel(){$("fxGrid").querySelectorAll("[data-fx]").forEach(b=>b.classL
 $("fxGrid").onclick=e=>{const b=e.target.closest("[data-fx]");if(!b)return;st.fx=b.dataset.fx;if(!st.speed)st.speed=1;fxPanel();changed();animate()};
 
 // ---------- AI help ----------
-const authH=()=>{const t=ls.get("token","");return t?{Authorization:"Bearer "+t}:{}};
+// people without an account get a private random id on their phone, so they can react and comment
+const gid=()=>{let g=ls.get("gid","");if(!/^g_[a-z0-9]{12,24}$/.test(g)){g="g_"+Array.from(crypto.getRandomValues(new Uint8Array(10)),b=>(b%36).toString(36)).join("")+Date.now().toString(36).slice(-6);ls.set("gid",g)}return g};
+const authH=()=>{const t=ls.get("token","");return t?{Authorization:"Bearer "+t}:{"X-Guest":gid()}};
 async function post(path,body){const r=await fetch(API+path,{method:"POST",headers:{"Content-Type":"application/json",...authH()},body:JSON.stringify(body)});const d=await r.json().catch(()=>({error:"Server error"}));if(!r.ok){const er=new Error(d.error||"Server error");er.status=r.status;throw er}return d}
 let aiOrig=null;
 $("aiUndo").onclick=()=>{if(aiOrig==null)return;st.body=aiOrig;$("tBody").value=aiOrig;aiOrig=null;$("aiUndo").hidden=true;changed();toast("Back to your original words")};
@@ -1562,13 +1564,13 @@ async function crLoad(){const box=$("crList");if(!box)return;box.innerHTML='<p c
 const needLogin=t=>{if(user)return false;toast(t||"Log in or create a free account first.",3500);proSheet();return true};
 const ago=t=>{const s=(Date.now()-t)/1000;return s<60?"now":s<3600?Math.floor(s/60)+"m":s<86400?Math.floor(s/3600)+"h":Math.floor(s/86400)+"d"};
 // a complaint about a creative goes to the owner's "Creatives to check" list
-function crComplain(c){if(needLogin("Log in first so we can follow up on your complaint."))return;
+function crComplain(c){
  sheet(`<h2>Contact Creativfy</h2><p class="note" style="margin:0 0 10px">Tell us what happened with <b>${esc(c.name)}</b>. Only the Creativfy team sees this.</p>
   <div class="auth"><textarea id="cpT" rows="5" maxlength="200" placeholder="e.g. They took my money and didn't deliver"></textarea><button class="btn pri full" id="cpGo">Send to Creativfy</button></div>
   <button class="btn full" style="margin-top:8px" id="cpBack">Back</button>`);crClose();$("cpBack").onclick=()=>crView(c.id);
  $("cpGo").onclick=async()=>{const t=$("cpT").value.trim();if(t.length<5)return toast("Please tell us a little more.");
   try{await post("/creative/report",{kind:"creative",id:c.id,reason:t});toast("Thank you. The Creativfy team will look into it.",4000);crView(c.id)}catch(e){toast(e.message)}}}
-async function crReport(kind,id){if(needLogin("Log in first to report something."))return;
+async function crReport(kind,id){
  const why=prompt("What's wrong with it? (e.g. nude, rude, scam, stolen work)","");if(why===null)return;
  try{await post("/creative/report",{kind,id,reason:why});toast("Thanks. We'll check it. If several people report it, it's hidden straight away.",4000)}catch(e){toast(e.message)}}
 let crEmo=["❤️","🔥","👏","😍"];
@@ -1581,16 +1583,18 @@ function crBar(m){return `<div class="crbar" data-mid="${esc(m.id)}">${crEmo.map
 async function crComments(mid,box){box.hidden=false;box.innerHTML='<p class="note">Loading…</p>';
  let L=[];try{L=(await getJSON("/comments/"+mid)).comments||[]}catch(e){box.innerHTML='<p class="note">Couldn\'t load comments.</p>';return}
  box.innerHTML=`${L.map(k=>`<div class="crk"><b>${esc(k.name)}</b> <small>${ago(k.created)}</small><p>${esc(k.text)}</p><span>${k.canDelete?`<button data-kdel="${esc(k.id)}">Delete</button>`:admin?`<button data-kadm="${esc(k.id)}">Delete (admin)</button>`:`<button data-krep="${esc(k.id)}">⚑ Report</button>`}</span></div>`).join("")||'<p class="note">No comments yet. Be the first.</p>'}
-  <div class="crkin"><input maxlength="400" placeholder="Write a kind comment…" enterkeyhint="send"><button class="btn dark">Send</button></div>`;
- const inp=box.querySelector("input"),send=async()=>{const t=inp.value.trim();if(!t)return;if(needLogin("Log in or create a free account to comment."))return;
-  try{await post("/creative/comment",{mid,text:t});inp.value="";crComments(mid,box);const c=document.querySelector(`[data-cm="${mid}"] small`);if(c)c.textContent=(+c.textContent||0)+1}catch(e){toast(e.message,3500)}};
- box.querySelector(".crkin button").onclick=send;inp.onkeydown=e=>{if(e.key==="Enter")send()};
+  ${!user&&!ls.get("gname","")?'<div class="crkin"><input class="crkname" maxlength="40" placeholder="Your name (shows with your comment)"></div>':""}
+  <div class="crkin"><input class="crkmsg" maxlength="400" placeholder="Write a kind comment…" enterkeyhint="send"><button class="btn dark">Send</button></div>`;
+ const inp=box.querySelector(".crkmsg"),nmEl=box.querySelector(".crkname"),send=async()=>{const t=inp.value.trim();if(!t)return;
+  let name=user?"":ls.get("gname","");if(nmEl){name=nmEl.value.trim();if(name.length<2){nmEl.focus();return toast("Add your name first, so people know who's commenting.")}}
+  try{await post("/creative/comment",{mid,text:t,name});if(nmEl)ls.set("gname",name);inp.value="";crComments(mid,box);const c=document.querySelector(`[data-cm="${mid}"] small`);if(c)c.textContent=(+c.textContent||0)+1}catch(e){toast(e.message,3500)}};
+ box.querySelector(".crkmsg+button").onclick=send;inp.onkeydown=e=>{if(e.key==="Enter")send()};
  box.querySelectorAll("[data-kdel]").forEach(b=>b.onclick=async()=>{try{const r=await fetch(API+"/creative/comment/"+b.dataset.kdel,{method:"DELETE",headers:authH()});if(!r.ok)throw 0;crComments(mid,box);const c=document.querySelector(`[data-cm="${mid}"] small`);if(c)c.textContent=Math.max(0,(+c.textContent||1)-1)||""}catch(e){toast("Couldn't delete. Try again.")}});
  box.querySelectorAll("[data-krep]").forEach(b=>b.onclick=()=>crReport("comment",b.dataset.krep));
  box.querySelectorAll("[data-kadm]").forEach(b=>b.onclick=async()=>{try{await post("/admin/creative",{pin:adminPin,id:b.dataset.kadm,action:"comment-delete"});crComments(mid,box)}catch(e){toast(e.message)}})}
 function crWire(root){
  root.querySelectorAll(".crbar").forEach(bar=>{const mid=bar.dataset.mid;
-  bar.querySelectorAll("[data-emo]").forEach(b=>b.onclick=async()=>{if(needLogin("Log in or create a free account to react."))return;
+  bar.querySelectorAll("[data-emo]").forEach(b=>b.onclick=async()=>{
    try{const d=await post("/creative/react",{mid,emoji:b.dataset.emo});bar.querySelectorAll("[data-emo]").forEach(x=>{const e=x.dataset.emo;x.classList.toggle("on",d.mine===e);x.querySelector("small").textContent=(d.reacts||{})[e]||""});const w=bar.parentNode.querySelector(`[data-who="${mid}"]`),tot=Object.values(d.reacts||{}).reduce((a,b)=>a+b,0);if(w){w.hidden=!tot;w.innerHTML=whoLine(d);w.classList.remove("open");const l=$("wl_"+mid);if(l)l.hidden=true}}catch(e){toast(e.message)}});
   bar.querySelector("[data-cm]").onclick=()=>{const box=$("cm_"+mid);if(!box.hidden){box.hidden=true;return}crComments(mid,box)};
   const rp=bar.querySelector("[data-rep]");if(rp)rp.onclick=()=>crReport("media",mid)});
