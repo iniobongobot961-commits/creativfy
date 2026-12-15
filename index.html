@@ -247,6 +247,13 @@ input[type=range]{width:100%;accent-color:var(--brand);height:32px}
 .crwl{padding:0 12px 10px}.crwp{display:flex;align-items:center;gap:8px;padding:5px 0;font-size:14px}.crwp span{font-size:18px}.crwp small{margin-left:auto;color:#8a82a3}
 .pcred{font-size:11px;color:#8a82a3;text-decoration:none;margin-top:4px}.tpl{position:relative}.tphoto{position:absolute;top:6px;left:6px;font-style:normal;font-size:12px;background:rgba(255,255,255,.9);border-radius:999px;padding:1px 5px}
 .crhelpline{font-size:12px;color:var(--th-sub,#8a82a3);text-align:center;margin:14px 0 6px}.crhelpline .linkb{font-size:12px;padding:0;text-decoration:underline}.crcomp{margin:4px 0;font-size:13px;background:#fff7ed;border-radius:8px;padding:6px 8px;color:#7c2d12}
+@media (max-width:430px){header{padding:8px 10px 4px}.hbtns{gap:4px!important}.ibtn{width:34px}.ibtn svg{width:19px;height:19px}.probtn{padding:0 10px}.logo{font-size:22px!important}}
+@media (max-width:380px){.ibtn{width:32px}.ibtn svg{width:18px;height:18px}.probtn{padding:0 7px;font-size:13px}.logo{font-size:19px!important}.hbtns{gap:3px!important}}
+.ibtn{position:relative}.pdot{position:absolute;top:5px;right:5px;width:9px;height:9px;border-radius:50%;background:#e11d48;border:2px solid #fff}
+.pcard{padding-top:10px}.phead{display:flex;align-items:center;gap:10px;padding:0 12px 8px}.phead small{display:block;font-size:12px;color:#8a82a3}.plogo{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;background:linear-gradient(135deg,#7c3aed,#e11d48)}
+.ptag{margin-left:auto;font-style:normal;font-size:11px;font-weight:700;background:#fff1e6;color:#c2410c;border-radius:999px;padding:3px 8px}.ptext{margin:0 12px 10px;white-space:pre-line;font-size:15px;line-height:1.45}
+.pacts{display:flex;gap:14px;flex-wrap:wrap;padding:8px 12px 0}.pacts .linkb{font-size:13px;padding:0}.pcprev img,.pcprev video{width:100%;border-radius:12px;max-height:50vh;object-fit:contain;background:#111}
+.pcpin{display:flex;align-items:center;gap:8px;font-size:14px;margin-top:6px}.pflash{animation:pfl 1.6s ease-out}@keyframes pfl{0%{box-shadow:0 0 0 4px #c4b5fd}100%{box-shadow:0 0 0 0 transparent}}
 </style>
 </head>
 <body>
@@ -257,6 +264,7 @@ input[type=range]{width:100%;accent-color:var(--brand);height:32px}
   <button class="logo" id="logo" aria-label="Creativfy by IniArt">CREATIVFY<small class="by">by IniArt™</small></button>
   <div class="hbtns">
    <button class="probtn" id="proBtn" aria-label="Creativfy Pro">✨ Pro</button>
+   <button class="ibtn" id="postsBtn" aria-label="Posts from Creativfy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg><i class="pdot" id="postsDot" hidden></i></button>
    <button class="ibtn" id="crBtn" aria-label="Creatives near you"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c.8-3.4 3.2-5 6-5s5.2 1.6 6 5"/><circle cx="17.5" cy="9" r="2.4"/><path d="M16 14.6c2.6-.3 4.6 1.2 5 4.4"/></svg></button>
    <button class="ibtn" id="inspoBtn" aria-label="Fashion inspiration"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-5-5L5 21"/></svg></button>
    <button class="ibtn" id="savedBtn" aria-label="My designs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></button>
@@ -1572,19 +1580,20 @@ function whoLine(m){const R=m.reacts||{},tot=Object.values(R).reduce((a,b)=>a+b,
 function crBar(m){return `<div class="crbar" data-mid="${esc(m.id)}">${crEmo.map(e=>`<button class="crr ${m.mine===e?"on":""}" data-emo="${e}">${e}<small>${(m.reacts||{})[e]||""}</small></button>`).join("")}<button class="crr crc" data-cm="${esc(m.id)}">💬<small>${m.comments||""}</small></button><button class="crr crf" data-rep="${esc(m.id)}" aria-label="Report this post">⚑</button></div><button class="crwho" data-who="${esc(m.id)}" ${Object.values(m.reacts||{}).reduce((a,b)=>a+b,0)?"":"hidden"}>${whoLine(m)}</button><div class="crwl" id="wl_${esc(m.id)}" hidden></div><div class="crcm" id="cm_${esc(m.id)}" hidden></div>`}
 async function crComments(mid,box){box.hidden=false;box.innerHTML='<p class="note">Loading…</p>';
  let L=[];try{L=(await getJSON("/comments/"+mid)).comments||[]}catch(e){box.innerHTML='<p class="note">Couldn\'t load comments.</p>';return}
- box.innerHTML=`${L.map(k=>`<div class="crk"><b>${esc(k.name)}</b> <small>${ago(k.created)}</small><p>${esc(k.text)}</p><span>${k.canDelete?`<button data-kdel="${esc(k.id)}">Delete</button>`:`<button data-krep="${esc(k.id)}">⚑ Report</button>`}</span></div>`).join("")||'<p class="note">No comments yet. Be the first.</p>'}
+ box.innerHTML=`${L.map(k=>`<div class="crk"><b>${esc(k.name)}</b> <small>${ago(k.created)}</small><p>${esc(k.text)}</p><span>${k.canDelete?`<button data-kdel="${esc(k.id)}">Delete</button>`:admin?`<button data-kadm="${esc(k.id)}">Delete (admin)</button>`:`<button data-krep="${esc(k.id)}">⚑ Report</button>`}</span></div>`).join("")||'<p class="note">No comments yet. Be the first.</p>'}
   <div class="crkin"><input maxlength="400" placeholder="Write a kind comment…" enterkeyhint="send"><button class="btn dark">Send</button></div>`;
  const inp=box.querySelector("input"),send=async()=>{const t=inp.value.trim();if(!t)return;if(needLogin("Log in or create a free account to comment."))return;
   try{await post("/creative/comment",{mid,text:t});inp.value="";crComments(mid,box);const c=document.querySelector(`[data-cm="${mid}"] small`);if(c)c.textContent=(+c.textContent||0)+1}catch(e){toast(e.message,3500)}};
  box.querySelector(".crkin button").onclick=send;inp.onkeydown=e=>{if(e.key==="Enter")send()};
  box.querySelectorAll("[data-kdel]").forEach(b=>b.onclick=async()=>{try{const r=await fetch(API+"/creative/comment/"+b.dataset.kdel,{method:"DELETE",headers:authH()});if(!r.ok)throw 0;crComments(mid,box);const c=document.querySelector(`[data-cm="${mid}"] small`);if(c)c.textContent=Math.max(0,(+c.textContent||1)-1)||""}catch(e){toast("Couldn't delete. Try again.")}});
- box.querySelectorAll("[data-krep]").forEach(b=>b.onclick=()=>crReport("comment",b.dataset.krep))}
+ box.querySelectorAll("[data-krep]").forEach(b=>b.onclick=()=>crReport("comment",b.dataset.krep));
+ box.querySelectorAll("[data-kadm]").forEach(b=>b.onclick=async()=>{try{await post("/admin/creative",{pin:adminPin,id:b.dataset.kadm,action:"comment-delete"});crComments(mid,box)}catch(e){toast(e.message)}})}
 function crWire(root){
  root.querySelectorAll(".crbar").forEach(bar=>{const mid=bar.dataset.mid;
   bar.querySelectorAll("[data-emo]").forEach(b=>b.onclick=async()=>{if(needLogin("Log in or create a free account to react."))return;
    try{const d=await post("/creative/react",{mid,emoji:b.dataset.emo});bar.querySelectorAll("[data-emo]").forEach(x=>{const e=x.dataset.emo;x.classList.toggle("on",d.mine===e);x.querySelector("small").textContent=(d.reacts||{})[e]||""});const w=bar.parentNode.querySelector(`[data-who="${mid}"]`),tot=Object.values(d.reacts||{}).reduce((a,b)=>a+b,0);if(w){w.hidden=!tot;w.innerHTML=whoLine(d);w.classList.remove("open");const l=$("wl_"+mid);if(l)l.hidden=true}}catch(e){toast(e.message)}});
   bar.querySelector("[data-cm]").onclick=()=>{const box=$("cm_"+mid);if(!box.hidden){box.hidden=true;return}crComments(mid,box)};
-  bar.querySelector("[data-rep]").onclick=()=>crReport("media",mid)});
+  const rp=bar.querySelector("[data-rep]");if(rp)rp.onclick=()=>crReport("media",mid)});
  root.querySelectorAll("[data-who]").forEach(b=>b.onclick=async()=>{const box=$("wl_"+b.dataset.who);if(!box.hidden){box.hidden=true;b.classList.remove("open");return}
   box.hidden=false;box.innerHTML='<p class="note">Loading…</p>';b.classList.add("open");
   try{const L=(await getJSON("/reacts/"+b.dataset.who)).people||[];box.innerHTML=L.length?L.map(x=>`<div class="crwp"><span>${x.emoji}</span><b>${esc(x.name)}</b><small>${ago(x.created)}</small></div>`).join(""):'<p class="note">No reactions yet.</p>'}catch(e){box.innerHTML='<p class="note">Couldn\'t load the names right now. Try again in a moment.</p>'}})}
@@ -1611,6 +1620,63 @@ const ACCENTS=["","#7c3aed","#e11d64","#f97316","#d4af37","#16a34a","#0891b2","#
 function themeVars(t){t=t||{};const L=LOOKS[t.look]||LOOKS.clean,a=t.accent||L.acc;
  return `--th-bg:${L.bg};--th-solid:${L.solid};--th-card:${L.card};--th-ink:${L.ink};--th-sub:${L.sub};--th-line:${L.line};--th-acc:${a};--th-f:"${t.font||"Poppins"}",Poppins,sans-serif;--th-bf:"${t.text||"Poppins"}",Poppins,sans-serif`}
 function applyTheme(el,t){if(!t)return;el.classList.add("crth");el.style.cssText+=themeVars(t);if(document.fonts){document.fonts.load(`700 30px "${t.font||"Poppins"}"`).catch(()=>0);document.fonts.load(`400 16px "${t.text||"Poppins"}"`).catch(()=>0)}}
+// ---------- 📣 Posts from Creativfy ----------
+let PO={page:0,list:[]};
+const pdate=t=>new Date(t).toLocaleDateString("en-GB",{day:"numeric",month:"short"});
+function postCard(x){return `<div class="crpost pcard" id="post_${esc(x.id)}">
+  <div class="phead"><span class="plogo">C</span><div><b>Creativfy</b><small>${pdate(x.created)}${x.pinned?" · 📌 Pinned":""}</small></div>${x.tag==="news"?'<i class="ptag">📣 News & offers</i>':""}</div>
+  ${x.text?`<p class="ptext">${esc(x.text)}</p>`:""}
+  ${x.kind==="photo"?`<img src="${crUrl(x.url)}" loading="lazy" alt="">`:x.kind==="video"?`<video src="${crUrl(x.url)}" controls playsinline preload="metadata"></video>`:""}
+  <div class="pacts"><button class="linkb" data-pshare="${esc(x.id)}">🔗 Share</button>${x.kind==="photo"?`<button class="linkb" data-pbg="${esc(x.id)}">🎨 Design on this photo</button>`:""}
+   ${admin?`<button class="linkb" data-ppin="${esc(x.id)}">${x.pinned?"Unpin":"📌 Pin"}</button><button class="linkb" data-pdel="${esc(x.id)}" style="color:#b3261e">Delete</button>`:""}</div>
+  ${crBar({...x,mine:x.mine||""}).replace(/<button class="crr crf"[^>]*>⚑<\/button>/,"")}</div>`}
+async function postsOpen(focus){
+ let d;try{d=await getJSON("/posts")}catch(e){return toast("Couldn't load posts. Check your internet.")}
+ PO={page:0,list:d.posts||[]};if(d.emoji)crEmo=d.emoji;ls.set("postsSeen",d.latest||Date.now());$("postsDot").hidden=true;
+ sheet(`<h2 style="margin-top:6px">From Creativfy</h2><p class="note" style="margin:0 0 10px">News, offers and fresh content from the Creativfy team.</p>
+  ${admin?`<button class="btn dark full" id="pNew" style="margin-bottom:10px">＋ New post</button>`:""}
+  <div class="crposts" id="pList">${PO.list.map(postCard).join("")||'<p class="note">No posts yet. Check back soon.</p>'}</div>
+  ${PO.list.length>=20?'<button class="btn full" id="pMore">Show more</button>':""}
+  <button class="btn full" style="margin-top:8px" data-close>Close</button>`);
+ $("sheetBox").classList.add("tall");crClose();postsWire($("sheetBox"));if($("pNew"))$("pNew").onclick=postCompose;
+ if($("pMore"))$("pMore").onclick=async e=>{const b=e.target;b.disabled=true;try{PO.page++;const m=await getJSON("/posts?page="+PO.page),L=m.posts||[];$("pList").insertAdjacentHTML("beforeend",L.map(postCard).join(""));postsWire($("pList"));if(L.length<20)b.remove();else b.disabled=false}catch(err){b.disabled=false}};
+ if(focus){const el=$("post_"+focus);if(el){el.scrollIntoView({block:"start"});el.classList.add("pflash")}else{try{const m=await getJSON("/posts/"+encodeURIComponent(focus));$("pList").insertAdjacentHTML("afterbegin",postCard(m.post));postsWire($("pList"));$("post_"+focus).classList.add("pflash")}catch(e){toast("That post isn't there any more.")}}}}
+function postsWire(root){crWire(root);
+ root.querySelectorAll("[data-pshare]").forEach(b=>b.onclick=async()=>{const id=b.dataset.pshare,x=PO.list.find(p=>p.id===id)||{},url=location.origin+location.pathname+"?p="+encodeURIComponent(id),text=(x.text||"See this on Creativfy").slice(0,120);
+  if(navigator.share){try{await navigator.share({title:"Creativfy",text,url});return}catch(e){if(e.name==="AbortError")return}}
+  window.open("https://wa.me/?text="+encodeURIComponent(text+" "+url),"_blank")});
+ root.querySelectorAll("[data-pbg]").forEach(b=>b.onclick=async()=>{const x=PO.list.find(p=>p.id===b.dataset.pbg)||{};b.disabled=true;b.textContent="Adding…";
+  try{const r=await fetch(crUrl(x.url));if(!r.ok)throw 0;const u=URL.createObjectURL(await r.blob()),im=await shrinkPhoto(u,1400);URL.revokeObjectURL(u);
+   if(isEmpty(st)){st=blank(BUILT[0]);st.title="Your words here";st.body="Tap the words to write your message.";st.sign=""}
+   st.bgimg=im;st.bgdim=.35;st.pcredit=null;if(!st.tc||!/^#f/i.test(st.tc)){st.tc="#ffffff";st.bc="#ffffff";st.sc="#ffe4ec"}
+   syncInputs();changed();thumbs();$("sheet").hidden=true;scrollTo(0,0);toast("Photo added. Tap the words to write on it.",3500)}catch(e){toast("Couldn't use that photo. Try again.");b.disabled=false;b.textContent="🎨 Design on this photo"}});
+ root.querySelectorAll("[data-ppin]").forEach(b=>b.onclick=async()=>{const x=PO.list.find(p=>p.id===b.dataset.ppin)||{};try{await post("/admin/post",{pin:adminPin,id:b.dataset.ppin,action:x.pinned?"unpin":"pin"});postsOpen()}catch(e){toast(e.message)}});
+ root.querySelectorAll("[data-pdel]").forEach(b=>b.onclick=async()=>{if(!confirm("Delete this post? Its reactions and comments go too."))return;try{await post("/admin/post",{pin:adminPin,id:b.dataset.pdel,action:"delete"});toast("Post deleted");postsOpen()}catch(e){toast(e.message)}})}
+// ✍️ you write a post
+function postCompose(){let file=null;
+ sheet(`<button class="linkb" id="pcBack">‹ Posts</button><h2 style="margin-top:6px">New post</h2>
+  <div class="auth"><textarea id="pcT" rows="6" maxlength="3000" placeholder="Write your post…"></textarea></div>
+  <div id="pcPrev" class="pcprev" hidden></div>
+  <input type="file" id="pcF" accept="image/*,video/mp4,video/quicktime,video/webm" hidden>
+  <div style="display:flex;gap:8px;margin:8px 0"><button class="btn" id="pcAdd" style="flex:1">📷 Add photo or video</button></div>
+  <div class="ichips" style="margin:6px 0"><button class="chip on" data-ptag="post">Post</button><button class="chip" data-ptag="news">📣 News & offers</button></div>
+  <label class="pcpin"><input type="checkbox" id="pcPin"> 📌 Pin to the top</label>
+  <button class="btn pri full" id="pcGo" style="margin-top:10px">Publish</button><button class="btn full" style="margin-top:8px" data-close>Cancel</button>`);
+ $("sheetBox").classList.add("tall");crClose();$("pcBack").onclick=()=>postsOpen();let tag="post";
+ $("sheetBox").querySelectorAll("[data-ptag]").forEach(b=>b.onclick=()=>{tag=b.dataset.ptag;$("sheetBox").querySelectorAll("[data-ptag]").forEach(x=>x.classList.toggle("on",x===b))});
+ $("pcAdd").onclick=()=>$("pcF").click();
+ $("pcF").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
+  if(f.type.startsWith("video/")){if(f.size>50e6)return toast("Videos can be up to 50 MB.");file=f;$("pcPrev").innerHTML=`<video src="${URL.createObjectURL(f)}" controls playsinline></video><button class="linkb" id="pcRm">Remove</button>`}
+  else{try{file=await crJpeg(f,1600,.85)}catch(err){return toast(err.message)}$("pcPrev").innerHTML=`<img src="${URL.createObjectURL(file)}" alt=""><button class="linkb" id="pcRm">Remove</button>`}
+  $("pcPrev").hidden=false;$("pcRm").onclick=()=>{file=null;$("pcPrev").hidden=true;$("pcPrev").innerHTML=""}};
+ $("pcGo").onclick=async e=>{const b=e.target,t=$("pcT").value.trim();if(!t&&!file)return toast("Write something or add a photo or video.");b.disabled=true;b.textContent="Publishing…";
+  try{const fd=new FormData();fd.append("pin",adminPin);fd.append("text",t);fd.append("tag",tag);fd.append("pinned",$("pcPin").checked?"1":"0");
+   if(file)fd.append("file",file instanceof File?file:new File([file],"post.jpg",{type:"image/jpeg"}));
+   const r=await fetch(API+"/admin/post",{method:"POST",headers:{"X-Pin":adminPin},body:fd}),d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||"Couldn't publish");
+   toast("Posted 🎉");postsOpen()}catch(err){toast(err.message);b.disabled=false;b.textContent="Publish"}}}
+$("postsBtn").onclick=()=>postsOpen();
+// a dot on the button when there's a post you haven't seen
+setTimeout(async()=>{try{const d=await getJSON("/posts");if((d.latest||0)>(ls.get("postsSeen",0)||0)&&(d.posts||[]).length)$("postsDot").hidden=false}catch(e){}},2500);
 async function crView(id){
  let c;try{const d=await getJSON("/creatives/"+encodeURIComponent(id));c=d.creative;if(d.emoji)crEmo=d.emoji}catch(e){return toast(e.message||"Couldn't open this profile")}
  const wa=waNum(c.whatsapp,c.country),host=l=>{try{return new URL(l).hostname.replace(/^www\./,"")}catch(e){return "link"}};
@@ -1889,7 +1955,7 @@ $("proBtn").onclick=()=>proSheet();
 // ---------- start ----------
 function loadServer(){fetch(API+"/templates").then(r=>r.json()).then(d=>{server=(d.templates||[]);ls.set("server",server);cats();thumbs()}).catch(()=>{server=ls.get("server",[]);cats();thumbs()})}
 server=ls.get("server",[]);
-if(!st.stickers)st.stickers=[];vv();updateMark();(()=>{const d=new Date().toISOString().slice(0,10);if(ls.get("evDay","")!==d){ls.set("evDay",d);ev("open")}})();loadUser().then(checkReturn).then(()=>{const id=new URLSearchParams(location.search).get("c");if(id){history.replaceState(null,"",location.pathname);crView(id)}});
+if(!st.stickers)st.stickers=[];vv();updateMark();(()=>{const d=new Date().toISOString().slice(0,10);if(ls.get("evDay","")!==d){ls.set("evDay",d);ev("open")}})();loadUser().then(checkReturn).then(()=>{const q=new URLSearchParams(location.search),id=q.get("c"),pid=q.get("p");if(id||pid)history.replaceState(null,"",location.pathname);if(id)crView(id);else if(pid)postsOpen(pid)});
 syncInputs();cats();render();thumbs();loadMy();myPanel();animate();
 (()=>{const sc=document.createElement("script");sc.src="stickers.js";sc.onload=()=>{packPanel();render();thumbs()};sc.onerror=()=>{};document.head.appendChild(sc);
  setTimeout(()=>{const s2=document.createElement("script");s2.src="packs.js";document.head.appendChild(s2)},900)})();loadFonts().then(()=>{render();thumbs()});loadServer();
