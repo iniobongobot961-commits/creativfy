@@ -190,7 +190,7 @@ input[type=range]{width:100%;accent-color:var(--brand);height:32px}
 .auth select,.auth textarea{width:100%;border:1px solid var(--line);border-radius:12px;padding:11px 12px;font-size:16px;margin-bottom:8px;background:#fff}.auth textarea{resize:vertical}
 .crlinks a.btn,a.crwa{text-decoration:none;color:inherit}a.crwa{color:#fff}
 .sback{position:sticky;top:0;float:left;z-index:5;width:40px;height:40px;margin:-4px 10px 4px -4px;border-radius:50%;background:#fff;border:1px solid var(--line);font-size:26px;line-height:1;font-weight:700;display:grid;place-items:center;box-shadow:0 2px 8px rgba(27,21,48,.12)}
-.vwrap{position:relative;display:inline-block;line-height:0}.vclear.back{background:#7c3aed;color:#fff;border-color:#7c3aed;font-size:18px}.vclear{position:absolute;top:-10px;right:-10px;width:32px;height:32px;border-radius:50%;background:#fff;border:1px solid var(--line);box-shadow:0 2px 8px rgba(27,21,48,.2);font-size:15px;font-weight:800;line-height:1;display:grid;place-items:center;color:#1b1530}
+.vwrap{position:relative;display:inline-block;line-height:0}.vclear[hidden]{display:none}.vclear{position:absolute;top:-10px;right:-10px;width:32px;height:32px;border-radius:50%;background:#fff;border:1px solid var(--line);box-shadow:0 2px 8px rgba(27,21,48,.2);font-size:15px;font-weight:800;line-height:1;display:grid;place-items:center;color:#1b1530}
 .tundo{margin-left:10px;background:#fff;color:#1b1530;border-radius:999px;padding:4px 12px;font-weight:700}
 </style>
 </head>
@@ -438,7 +438,10 @@ const tplById=id=>allT().find(t=>t.id===id)||BUILT[0];
 
 // ---------- state ----------
 const blank=t=>{const s={tpl:t.id,size:"square",title:t.title,body:t.body,sign:t.sign,photo:null,dim:55,decoOn:true,ts:100,bs:100,ss:100};for(const k of STYLE_KEYS)if(t[k]!==undefined)s[k]=JSON.parse(JSON.stringify(t[k]));if(t.photo)s.photo=t.photo;if(!s.stickers)s.stickers=[];return s};
-let st=ls.get("current",null)||blank(BUILT[0]);
+// An empty design space: nothing shows until a template is tapped (or the AI makes a design)
+const EMPTY=size=>({...blank(BUILT[0]),tpl:"empty",size:size||"square",title:"",body:"",sign:"",stickers:[],photo:null,photos:[],bgimg:null,bg:{type:"solid",c:["#ffffff"]},decoOn:false,deco:"",lay:"",frame:null});
+const isEmpty=s=>!!s&&s.tpl==="empty"&&!s.title&&!s.body&&!s.sign&&!(s.stickers||[]).length&&!s.photo&&!s.bgimg&&!(s.photos||[]).length;
+let st=ls.get("current",null)||EMPTY();
 let admin=false,adminPin="",fontFor="t",colFor="tc",cat="All";
 let mark=true,user=null,credOn=false,PRICES={month:1500,year:12000,one:500},payReady=false;
 function updateMark(){mark=user&&user.pro?ls.get("mark",true):!credOn}
@@ -925,7 +928,10 @@ $("charGo").onclick=makeChar;$("charAsk").onkeydown=e=>{if(e.key==="Enter")makeC
 $("charMic").onclick=()=>longListen($("charMic"),$("charAsk"),t=>{$("charAsk").value=t;makeChar()},on=>on&&toast("Listening… tap the mic when you're done",2500));
 $("bulletBtn").onclick=()=>{const b=$("tBody");b.value=(b.value.replace(/\s+$/,"")+(b.value.trim()?"\n":"")+"• ");st.body=b.value;b.focus();changed()};
 
-function render(t){const[W,H]=SIZE[st.size];const scale=Math.min(2,(window.devicePixelRatio||1))*Math.min(1,520/W);view.width=Math.round(W*scale);view.height=Math.round(H*scale);vc.setTransform(scale,0,0,scale,0,0);draw(vc,W,H,st,{sel,t:(st.fx&&st.fx!=="none")?(t==null?1e6:t):null})}
+function emptyHint(W,H){const S=Math.min(W,H);vc.fillStyle="#f6f3fb";vc.fillRect(0,0,W,H);vc.setLineDash([S*.03,S*.02]);vc.lineWidth=S*.006;vc.strokeStyle="#c9bfe0";vc.strokeRect(S*.03,S*.03,W-S*.06,H-S*.06);vc.setLineDash([]);
+ vc.textAlign="center";vc.textBaseline="middle";vc.fillStyle="#7c3aed";vc.font=`700 ${S*.075}px Poppins,sans-serif`;vc.fillText("Tap a template below",W/2,H/2-S*.05);
+ vc.fillStyle="#8a82a3";vc.font=`500 ${S*.05}px Poppins,sans-serif`;vc.fillText("or describe your design",W/2,H/2+S*.06)}
+function render(t){const[W,H]=SIZE[st.size];const scale=Math.min(2,(window.devicePixelRatio||1))*Math.min(1,520/W);view.width=Math.round(W*scale);view.height=Math.round(H*scale);vc.setTransform(scale,0,0,scale,0,0);if(isEmpty(st)){vc.clearRect(0,0,W,H);emptyHint(W,H);clrBtn();return}draw(vc,W,H,st,{sel,t:(st.fx&&st.fx!=="none")?(t==null?1e6:t):null});clrBtn()}
 let saveT;function changed(){render();try{clrBtn()}catch(e){}clearTimeout(saveT);saveT=setTimeout(()=>{if(!ls.set("current",st)){ls.set("current",{...st,photo:null,bgimg:null,photos:[]})}},400)}
 function full(){const[W,H]=SIZE[st.size],c=document.createElement("canvas");c.width=W;c.height=H;draw(c.getContext("2d"),W,H,st);return c}
 
@@ -1047,20 +1053,17 @@ $("refFile").onchange=e=>{const f=e.target.files[0];e.target.value="";if(!f)retu
   ref={img:c.toDataURL("image/jpeg",.8),palette:palette(i),tall:i.height/i.width>1.35,wide:i.width/i.height>1.4};refUI();$("aiSay").innerHTML="<b>Got your picture.</b> Now tell me what to make with it.";$("dchat").hidden=false;$("ask").focus()};i.src=r.result};r.readAsDataURL(f)};
 $("refX").onclick=()=>{ref=null;refUI()};
 $("newDesign").onclick=()=>{if(credOn){credOn=false;updateMark();render()}chat=[];ref=null;refUI();$("dchat").hidden=true;$("ask").placeholder="Describe your design… e.g. gold wedding thank-you card for Status";toast("Starting fresh. Describe your new design.")};
-// ✕ on the design, in steps: 1st tap clears the words, 2nd tap clears the picture (empty space),
-// then it turns into ↺ and one more tap brings the whole design back.
-let clrStage=0,clrOrig=null,clrSnap="";
-function clrBtn(){const b=$("vClear");if(!b)return;if(clrStage&&JSON.stringify(st)!==clrSnap){clrStage=0;clrOrig=null}
- const full=clrStage===2;b.textContent=full?"↺":"✕";b.classList.toggle("back",full);
- b.setAttribute("aria-label",full?"Bring the design back":clrStage===1?"Remove the picture too":"Remove the words")}
-$("vClear").onclick=()=>{try{clrTap()}catch(e){console.error(e);clrStage=0;clrBtn()}};
-function clrTap(){
- if(clrStage&&JSON.stringify(st)!==clrSnap){clrStage=0;clrOrig=null}
- if(clrStage===2){st=clrOrig;clrStage=0;clrOrig=null;sel=-1;try{selUI();syncInputs()}catch(e){}changed();try{thumbs()}catch(e){}toast("Your design is back");return}
- if(clrStage===0){clrOrig=JSON.parse(JSON.stringify(st));st.title="";st.body="";st.sign="";st.stickers=(st.stickers||[]).filter(t=>!t.text);clrStage=1;toast("Words removed. Tap ✕ again to remove the picture.")}
- else{st.photo=null;st.photos=[];st.bgimg=null;st.stickers=[];st.decoOn=false;st.frame=null;st.bg={type:"solid",c:["#ffffff"]};st.lay="";clrStage=2;$("newDesign").click();toast("Space cleared. Tap ↺ to bring it all back.")}
- sel=-1;try{selUI();syncInputs()}catch(e){}
- clrSnap=JSON.stringify(st);render();clearTimeout(saveT);saveT=setTimeout(()=>ls.set("current",st),400);clrBtn()}
+// ✕ on the design: one tap clears everything (Undo for a few seconds, in case of a mistake)
+function clrBtn(){const b=$("vClear");if(b)b.hidden=isEmpty(st)}
+$("vClear").onclick=()=>{
+ const old=st;st=EMPTY(st.size);sel=-1;try{selUI();syncInputs()}catch(e){}
+ if(typeof credOn!=="undefined"&&credOn){credOn=false;try{updateMark()}catch(e){}}
+ chat=[];ref=null;try{refUI()}catch(e){}$("dchat").hidden=true;
+ changed();clearTimeout(saveT);ls.set("current",st);try{thumbs()}catch(e){}
+ const e=$("toast");clearTimeout(toastT);e.innerHTML='Design removed <button class="tundo">Undo</button>';e.hidden=false;
+ e.querySelector(".tundo").onclick=()=>{st=old;try{syncInputs()}catch(err){}changed();try{thumbs()}catch(err){}e.hidden=true};
+ toastT=setTimeout(()=>e.hidden=true,6000)};
+const needDesign=f=>(...a)=>{if(isEmpty(st))return toast("Tap a template below to start a design first");return f(...a)};
 let busy=false;
 async function create(text){text=(text||"").trim();if(!text)return status("Say or type what you want first.",true);if(busy)return;busy=true;
  const fresh=!chat.length;$("goBtn").disabled=true;status(fresh?"Designing it for you…":"Making the change…");$("dchat").hidden=false;$("aiSay").innerHTML="<b>Working on it…</b>";
@@ -1343,16 +1346,16 @@ async function shareVideo(){try{const f=await videoFile();
  catch(e){if(e.message!=="cancelled")toast(e.message,4000)}}
 function saveFile(f){const u=URL.createObjectURL(f),a=document.createElement("a");a.href=u;a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),6000);toast("Saved to your downloads")}
 $("picInstead").onclick=()=>sharePic();
-$("dlBtn").onclick=async()=>{if(animOn()){try{saveFile(await videoFile())}catch(e){if(e.message!=="cancelled")toast(e.message,4000)}return}const b=await blob(),u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download=fileName();document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast("Saved to your downloads")};
-$("shareBtn").onclick=()=>animOn()?shareVideo():sharePic();
+$("dlBtn").onclick=needDesign(async()=>{if(animOn()){try{saveFile(await videoFile())}catch(e){if(e.message!=="cancelled")toast(e.message,4000)}return}const b=await blob(),u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download=fileName();document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast("Saved to your downloads")});
+$("shareBtn").onclick=needDesign(()=>animOn()?shareVideo():sharePic());
 async function sharePic(){const b=await blob(),f=new File([b],fileName(),{type:"image/png"});
  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:st.title||"Creativfy"})}catch(e){if(e.name!=="AbortError")toast("Sharing was blocked. Use Download instead.")}}
  else{const u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download=fileName();document.body.appendChild(a);a.click();a.remove();toast("Your phone can't share straight from here, so it was downloaded. Post it from your gallery.",4000)}}
 function thumbOf(){const c=document.createElement("canvas"),[W,H]=SIZE[st.size],k=240/Math.max(W,H);c.width=W*k;c.height=H*k;const x=c.getContext("2d");x.scale(k,k);draw(x,W,H,st);return c.toDataURL("image/jpeg",.75)}
 function shrinkPhoto2(src,m){return new Promise(res=>{if(!src)return res(null);const i=new Image();i.onload=()=>{const k=Math.min(1,m/Math.max(i.width,i.height)),c=document.createElement("canvas");c.width=i.width*k;c.height=i.height*k;c.getContext("2d").drawImage(i,0,0,c.width,c.height);let u=c.toDataURL("image/webp",.8);if(!u.startsWith("data:image/webp"))u=c.toDataURL("image/png");res(u)};i.onerror=()=>res(null);i.src=src})}
 function shrinkPhoto(src,m){return new Promise(res=>{if(!src)return res(null);const i=new Image();i.onload=()=>{const k=Math.min(1,m/Math.max(i.width,i.height)),c=document.createElement("canvas");c.width=i.width*k;c.height=i.height*k;c.getContext("2d").drawImage(i,0,0,c.width,c.height);res(c.toDataURL("image/jpeg",.72))};i.onerror=()=>res(null);i.src=src})}
-$("saveBtn").onclick=async()=>{const list=ls.get("saved",[]);const copy={...st,photo:await shrinkPhoto(st.photo,900),bgimg:await shrinkPhoto(st.bgimg,700)};const item={id:Date.now(),st:copy,thumb:thumbOf()};list.unshift(item);
- while(list.length&&!ls.set("saved",list.slice(0,30)))list.pop();toast(ls.get("saved",[]).length?"Saved to My designs":"Phone storage is full")};
+$("saveBtn").onclick=needDesign(async()=>{const list=ls.get("saved",[]);const copy={...st,photo:await shrinkPhoto(st.photo,900),bgimg:await shrinkPhoto(st.bgimg,700)};const item={id:Date.now(),st:copy,thumb:thumbOf()};list.unshift(item);
+ while(list.length&&!ls.set("saved",list.slice(0,30)))list.pop();toast(ls.get("saved",[]).length?"Saved to My designs":"Phone storage is full")});
 
 // ---------- sheets: my designs, settings, template maker ----------
 function sheet(h){$("sheetBox").classList.remove("tall");$("sheetBox").innerHTML=`<button class="sback" id="sBack" aria-label="Back"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>`+h;$("sheet").hidden=false;$("sBack").onclick=()=>$("sheet").hidden=true}
