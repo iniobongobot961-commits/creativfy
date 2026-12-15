@@ -1481,6 +1481,15 @@ function crWire(root){
    try{const d=await post("/creative/react",{mid,emoji:b.dataset.emo});bar.querySelectorAll("[data-emo]").forEach(x=>{const e=x.dataset.emo;x.classList.toggle("on",d.mine===e);x.querySelector("small").textContent=(d.reacts||{})[e]||""})}catch(e){toast(e.message)}});
   bar.querySelector("[data-cm]").onclick=()=>{const box=$("cm_"+mid);if(!box.hidden){box.hidden=true;return}crComments(mid,box)};
   bar.querySelector("[data-rep]").onclick=()=>crReport("media",mid)})}
+const crLink=id=>location.origin+location.pathname+"?c="+encodeURIComponent(id);
+async function crShare(c,mine){const url=crLink(c.id),text=mine?`See my work on Creativfy 📸 ${c.name} · ${c.skill} in ${c.city}. Book me on WhatsApp from my page:`:`Check out ${c.name} (${c.skill}, ${c.city}) on Creativfy:`;
+ if(navigator.share){try{await navigator.share({title:c.name+" on Creativfy",text,url});return}catch(e){if(e.name==="AbortError")return}}
+ sheet(`<h2>Share ${mine?"my profile":"this profile"}</h2><p class="note" style="margin:0 0 10px">Send this link anywhere: WhatsApp, Status, Instagram bio, Facebook.</p>
+  <div class="auth"><input id="shL" readonly value="${esc(url)}"></div>
+  <a class="btn pri full crwa" href="https://wa.me/?text=${encodeURIComponent(text+" "+url)}" target="_blank" rel="noopener">💬 Share on WhatsApp</a>
+  <a class="btn full" style="margin-top:8px;display:flex;justify-content:center;align-items:center;text-decoration:none;color:inherit;width:100%;box-sizing:border-box" href="https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}" target="_blank" rel="noopener">Share on Facebook</a>
+  <button class="btn full" id="shCopy" style="margin-top:8px">📋 Copy link</button><button class="btn full" style="margin-top:8px" data-close>Close</button>`);crClose();
+ $("shCopy").onclick=async()=>{try{await navigator.clipboard.writeText(url);toast("Link copied. Paste it in your bio or Status.")}catch(e){$("shL").select();toast("Hold the link to copy it")}}}
 async function crView(id){
  let c;try{const d=await getJSON("/creatives/"+encodeURIComponent(id));c=d.creative;if(d.emoji)crEmo=d.emoji}catch(e){return toast(e.message||"Couldn't open this profile")}
  const wa=waNum(c.whatsapp,c.country),host=l=>{try{return new URL(l).hostname.replace(/^www\./,"")}catch(e){return "link"}};
@@ -1488,14 +1497,14 @@ async function crView(id){
   <div class="crhead">${c.avatar?`<img class="crav" src="${crUrl(c.avatar)}" alt="">`:`<span class="crav">${esc((c.name||"?")[0])}</span>`}<div><h2>${esc(c.name)}${c.featured?" ⭐":""}</h2><p class="note" style="margin:0">${esc(c.skill)} · ${esc(c.city)}${c.country?", "+esc(c.country):""}</p></div></div>
   ${c.bio?`<p style="margin:0 0 10px;white-space:pre-line">${esc(c.bio)}</p>`:""}
   <a class="btn pri full crwa" href="https://wa.me/${wa}?text=${encodeURIComponent("Hello "+c.name+", I found you on Creativfy.")}" target="_blank" rel="noopener">💬 Chat on WhatsApp</a>
-  <div class="crlinks">${c.instagram?`<a class="btn" href="https://instagram.com/${encodeURIComponent(c.instagram)}" target="_blank" rel="noopener">📷 @${esc(c.instagram)}</a>`:""}${(c.links||[]).map(l=>`<a class="btn" href="${esc(l)}" target="_blank" rel="noopener">▶ ${esc(host(l))}</a>`).join("")}</div>
+  <div class="crlinks"><button class="btn" id="crShr">🔗 ${c.yours?"Share my profile":"Share"}</button>${c.instagram?`<a class="btn" href="https://instagram.com/${encodeURIComponent(c.instagram)}" target="_blank" rel="noopener">📷 @${esc(c.instagram)}</a>`:""}${(c.links||[]).map(l=>`<a class="btn" href="${esc(l)}" target="_blank" rel="noopener">▶ ${esc(host(l))}</a>`).join("")}</div>
   <div class="crposts">${(c.media||[]).map(m=>`<div class="crpost">${m.kind==="video"?`<video src="${crUrl(m.url)}" controls playsinline preload="metadata"></video>`:`<img src="${crUrl(m.url)}" loading="lazy" alt="Work by ${esc(c.name)}" data-big="${crUrl(m.url)}">`}${m.caption?`<p class="crcap">${esc(m.caption)}</p>`:""}${crBar(m)}</div>`).join("")||'<p class="note">No work posted yet.</p>'}</div>
   <p class="note">Agree on the price and details before any work, and meet in safe places. Creativfy lists creatives but isn't part of your deal.</p>
   ${c.yours?"":`<button class="linkb" id="crRepP" style="color:#b3261e">⚑ Report this profile</button>`}
   <button class="btn full" data-close>Close</button>`);
  $("sheetBox").classList.add("tall");$("sheetBox").scrollTop=0;crClose();$("crBack").onclick=creativesOpen;
  $("sheetBox").querySelectorAll("[data-big]").forEach(im=>im.onclick=()=>window.open(im.dataset.big,"_blank"));
- crWire($("sheetBox"));if($("crRepP"))$("crRepP").onclick=()=>crReport("creative",c.id);
+ $("crShr").onclick=()=>crShare(c,c.yours);crWire($("sheetBox"));if($("crRepP"))$("crRepP").onclick=()=>crReport("creative",c.id);
 }
 const crJpeg=(f,max=1600,q=.82)=>new Promise((ok,no)=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?ok(b):no(new Error("photo")),"image/jpeg",q)};im.onerror=()=>{URL.revokeObjectURL(u);no(new Error("That photo can't be opened."))};im.src=u});
 const vidLen=f=>new Promise(ok=>{const v=document.createElement("video"),u=URL.createObjectURL(f);v.preload="metadata";v.onloadedmetadata=()=>{URL.revokeObjectURL(u);ok(v.duration)};v.onerror=()=>{URL.revokeObjectURL(u);ok(0)};v.src=u});
@@ -1535,6 +1544,7 @@ async function crMineOpen(){
    <input type="file" id="cfPh" accept="image/*" multiple hidden><input type="file" id="cfVd" accept="video/mp4,video/quicktime,video/webm" hidden>
    <div style="display:flex;gap:8px;margin-top:8px"><button class="btn" id="cfAddP" style="flex:1" ${ph.length>=lim.photo?"disabled":""}>+ Photos</button><button class="btn" id="cfAddV" style="flex:1" ${vd.length>=lim.video?"disabled":""}>+ Video</button></div>
    <p class="note" id="cfMsg"></p>
+   ${c.status==="live"?`<button class="btn pri full" id="cfShare" style="margin-top:6px">🔗 Share my profile on WhatsApp & socials</button><button class="linkb" id="cfSee">👀 See my public page</button>`:""}
    ${c.status==="live"&&!c.pick&&payReady?`<button class="btn dark full" id="cfFeat" style="margin-top:6px">⭐ ${c.featured?"Stay Featured: add a month":"Get Featured: top of your city"} · ${naira(d.price||3000)}/month</button>`:""}
    <button class="btn full" id="cfDel" style="margin-top:14px;color:#b3261e">Delete my profile</button>`:""}
   <button class="btn full" style="margin-top:8px" data-close>Close</button>`);
@@ -1573,6 +1583,7 @@ async function crMineOpen(){
   msg("Uploading your video… keep this screen open.");try{const fr=await vidFrames(f);const r=await crUpload("video",f,f.type||"video/mp4",cap,fr);toast(r.held?"Video added. It's being checked before showing.":"Video added",3500)}catch(err){toast(err.message)}crMineOpen()};
  $("sheetBox").querySelectorAll("[data-del]").forEach(b=>b.onclick=async()=>{if(!confirm("Delete this from your profile? Its reactions and comments go too."))return;try{const r=await fetch(API+"/creative/media/"+b.dataset.del,{method:"DELETE",headers:authH()});if(!r.ok)throw 0}catch(e){return toast("Couldn't delete. Try again.")}crMineOpen()});
  if($("cfFeat"))$("cfFeat").onclick=()=>pay("feature");
+ if($("cfShare"))$("cfShare").onclick=()=>crShare(c,true);if($("cfSee"))$("cfSee").onclick=()=>crView(c.id);
  $("cfDel").onclick=async()=>{if(!confirm("Delete your creative profile and all its photos and videos?"))return;try{await fetch(API+"/creative/mine",{method:"DELETE",headers:authH()});toast("Your profile was deleted");creativesOpen()}catch(e){toast("Couldn't delete. Try again.")}};
 }
 // 🔔 comments people left on my work
@@ -1679,7 +1690,7 @@ async function loadUser(){try{const i=await getJSON("/info");if(i.prices)PRICES=
 let authMode="register";
 let LAUNCH=null;
 const dlong=t=>new Date(t).toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"});
-const giftNote=()=>LAUNCH?`<div class="crhelp" style="margin:10px 0"><b>🎁 Launch gift:</b> create a free account before <b>${new Date(LAUNCH.until-1).toLocaleDateString("en-GB",{day:"numeric",month:"long"})}</b> and get <b>${LAUNCH.days} days of Pro free</b>. No payment, no card.</div>`:"";
+const giftNote=()=>LAUNCH?`<div class="crhelp" style="margin:10px 0"><b>🎁 Launch gift:</b> create a free account now and get <b>Pro free until ${new Date(LAUNCH.until).toLocaleDateString("en-GB",{day:"numeric",month:"long"})}</b>. No payment, no card.</div>`:"";
 const soonNote=`<p class="crst wait" style="margin:10px 0">💳 Buying Pro opens soon. We'll let you know.</p>`;
 function proSheet(){
  const perks=`<ul class="perks"><li>✅ No “Made with Creativfy” mark</li><li>✅ 200 AI designer turns a day</li><li>✅ 60 AI characters and backgrounds a day</li><li>✅ Much more AI help with words</li><li>✅ New premium packs and templates first</li></ul>`;
@@ -1694,7 +1705,7 @@ function proSheet(){
   <p class="note" style="text-align:center">${authMode==="register"?`Already have an account? <button class="linkb" id="aSwap">Log in</button>`:`New here? <button class="linkb" id="aSwap">Create an account</button>`}</p>
   <button class="btn full" data-close>Not now</button>`);
   $("aSwap").onclick=()=>{authMode=authMode==="register"?"login":"register";proSheet()};
-  $("aGo").onclick=async e=>{const b=e.target;b.disabled=true;try{const d=await post("/"+authMode,{phone:$("aPhone").value,pin:$("aPin").value,name:$("aName")?.value||"",email:$("aEmail")?.value||""});ls.set("token",d.token);user=d.user;proUI();proSheet();if(user.gifted)toast(`🎁 Welcome! You have ${LAUNCH?LAUNCH.days:15} days of Pro free, until ${dlong(user.proUntil)}.`,5000)}catch(err){toast(err.message==="Failed to fetch"?"No connection to the Creativfy server":err.message,3500);b.disabled=false}}}
+  $("aGo").onclick=async e=>{const b=e.target;b.disabled=true;try{const d=await post("/"+authMode,{phone:$("aPhone").value,pin:$("aPin").value,name:$("aName")?.value||"",email:$("aEmail")?.value||""});ls.set("token",d.token);user=d.user;proUI();proSheet();if(user.gifted)toast(`🎁 Welcome! You have Pro free until ${dlong(user.proUntil)}.`,5000)}catch(err){toast(err.message==="Failed to fetch"?"No connection to the Creativfy server":err.message,3500);b.disabled=false}}}
  else if(!payReady){sheet(`<h2>✨ Creativfy Pro</h2>${perks}${soonNote}<p class="note">Signed in as ${esc(user.phone)}. <button class="linkb" id="logout">Log out</button></p><button class="btn full" data-close>Close</button>`)}
  else{sheet(`<h2>✨ Go Pro</h2>${perks}
   <div class="plans"><button class="plan" data-plan="month"><span><b>Monthly</b><small>Cancel anytime, it just stops</small></span><span class="pr">${naira(PRICES.month)}</span></button>
@@ -1720,7 +1731,7 @@ $("proBtn").onclick=()=>proSheet();
 // ---------- start ----------
 function loadServer(){fetch(API+"/templates").then(r=>r.json()).then(d=>{server=(d.templates||[]);ls.set("server",server);cats();thumbs()}).catch(()=>{server=ls.get("server",[]);cats();thumbs()})}
 server=ls.get("server",[]);
-if(!st.stickers)st.stickers=[];vv();updateMark();loadUser().then(checkReturn);
+if(!st.stickers)st.stickers=[];vv();updateMark();loadUser().then(checkReturn).then(()=>{const id=new URLSearchParams(location.search).get("c");if(id){history.replaceState(null,"",location.pathname);crView(id)}});
 syncInputs();cats();render();thumbs();loadMy();myPanel();animate();
 (()=>{const sc=document.createElement("script");sc.src="stickers.js";sc.onload=()=>{packPanel();render();thumbs()};sc.onerror=()=>{};document.head.appendChild(sc);
  setTimeout(()=>{const s2=document.createElement("script");s2.src="packs.js";document.head.appendChild(s2)},900)})();loadFonts().then(()=>{render();thumbs()});loadServer();
