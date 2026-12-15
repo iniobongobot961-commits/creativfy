@@ -243,7 +243,7 @@ input[type=range]{width:100%;accent-color:var(--brand);height:32px}
 .thacc{display:flex;gap:8px;flex-wrap:wrap}.thacc button{width:34px;height:34px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #ddd;font-size:9px;color:#fff;font-weight:800}.thacc button.on{box-shadow:0 0 0 3px #7c3aed}
 .thprev{border-radius:16px;padding:12px;border:1px solid var(--line);margin-bottom:6px}.thprev .crhead{margin:0 0 8px}.thprev h2{font-size:22px}.thprev .crlinks{display:flex;gap:6px}
 .btn.off{opacity:.55}.shake{animation:shk .5s}@keyframes shk{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
-.crwho{background:none;border:0;color:var(--th-acc,#7c3aed);font:inherit;font-size:13px;font-weight:700;padding:0 12px 8px;text-align:left}
+.crwho{display:flex;align-items:center;gap:6px;width:100%;background:none;border:0;color:inherit;font:inherit;font-size:13px;font-weight:600;padding:2px 12px 10px;text-align:left}.crwe{letter-spacing:-2px}.crcar2{margin-left:auto;color:var(--th-acc,#7c3aed);transition:transform .2s}.crwho.open .crcar2{transform:rotate(180deg)}
 .crwl{padding:0 12px 10px}.crwp{display:flex;align-items:center;gap:8px;padding:5px 0;font-size:14px}.crwp span{font-size:18px}.crwp small{margin-left:auto;color:#8a82a3}
 .pcred{font-size:11px;color:#8a82a3;text-decoration:none;margin-top:4px}.tpl{position:relative}.tphoto{position:absolute;top:6px;left:6px;font-style:normal;font-size:12px;background:rgba(255,255,255,.9);border-radius:999px;padding:1px 5px}
 </style>
@@ -1556,7 +1556,12 @@ async function crReport(kind,id){if(needLogin("Log in first to report something.
  const why=prompt("What's wrong with it? (e.g. nude, rude, scam, stolen work)","");if(why===null)return;
  try{await post("/creative/report",{kind,id,reason:why});toast("Thanks. We'll check it. If several people report it, it's hidden straight away.",4000)}catch(e){toast(e.message)}}
 let crEmo=["❤️","🔥","👏","😍"];
-function crBar(m){return `<div class="crbar" data-mid="${esc(m.id)}">${crEmo.map(e=>`<button class="crr ${m.mine===e?"on":""}" data-emo="${e}">${e}<small>${(m.reacts||{})[e]||""}</small></button>`).join("")}<button class="crr crc" data-cm="${esc(m.id)}">💬<small>${m.comments||""}</small></button><button class="crr crf" data-rep="${esc(m.id)}" aria-label="Report this post">⚑</button></div><button class="crwho" data-who="${esc(m.id)}" ${Object.values(m.reacts||{}).reduce((a,b)=>a+b,0)?"":"hidden"}>See who reacted</button><div class="crwl" id="wl_${esc(m.id)}" hidden></div><div class="crcm" id="cm_${esc(m.id)}" hidden></div>`}
+// "❤️🔥 Bisi, Emem and 3 others ▾"
+function whoLine(m){const R=m.reacts||{},tot=Object.values(R).reduce((a,b)=>a+b,0);if(!tot)return "";
+ const em=Object.entries(R).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]).slice(0,3).map(x=>x[0]).join(""),N=(m.names||[]).map(esc),rest=tot-N.length;
+ const who=N.length?N.join(", ")+(rest>0?` and ${rest} other${rest>1?"s":""}`:""):`${tot} ${tot>1?"people":"person"}`;
+ return `<span class="crwe">${em}</span> ${who} <b class="crcar2">▾</b>`}
+function crBar(m){return `<div class="crbar" data-mid="${esc(m.id)}">${crEmo.map(e=>`<button class="crr ${m.mine===e?"on":""}" data-emo="${e}">${e}<small>${(m.reacts||{})[e]||""}</small></button>`).join("")}<button class="crr crc" data-cm="${esc(m.id)}">💬<small>${m.comments||""}</small></button><button class="crr crf" data-rep="${esc(m.id)}" aria-label="Report this post">⚑</button></div><button class="crwho" data-who="${esc(m.id)}" ${Object.values(m.reacts||{}).reduce((a,b)=>a+b,0)?"":"hidden"}>${whoLine(m)}</button><div class="crwl" id="wl_${esc(m.id)}" hidden></div><div class="crcm" id="cm_${esc(m.id)}" hidden></div>`}
 async function crComments(mid,box){box.hidden=false;box.innerHTML='<p class="note">Loading…</p>';
  let L=[];try{L=(await getJSON("/comments/"+mid)).comments||[]}catch(e){box.innerHTML='<p class="note">Couldn\'t load comments.</p>';return}
  box.innerHTML=`${L.map(k=>`<div class="crk"><b>${esc(k.name)}</b> <small>${ago(k.created)}</small><p>${esc(k.text)}</p><span>${k.canDelete?`<button data-kdel="${esc(k.id)}">Delete</button>`:`<button data-krep="${esc(k.id)}">⚑ Report</button>`}</span></div>`).join("")||'<p class="note">No comments yet. Be the first.</p>'}
@@ -1569,12 +1574,12 @@ async function crComments(mid,box){box.hidden=false;box.innerHTML='<p class="not
 function crWire(root){
  root.querySelectorAll(".crbar").forEach(bar=>{const mid=bar.dataset.mid;
   bar.querySelectorAll("[data-emo]").forEach(b=>b.onclick=async()=>{if(needLogin("Log in or create a free account to react."))return;
-   try{const d=await post("/creative/react",{mid,emoji:b.dataset.emo});bar.querySelectorAll("[data-emo]").forEach(x=>{const e=x.dataset.emo;x.classList.toggle("on",d.mine===e);x.querySelector("small").textContent=(d.reacts||{})[e]||""});const w=bar.parentNode.querySelector(`[data-who="${mid}"]`),tot=Object.values(d.reacts||{}).reduce((a,b)=>a+b,0);if(w){w.hidden=!tot;const l=$("wl_"+mid);if(l&&!l.hidden){l.hidden=true;w.textContent="See who reacted"}}}catch(e){toast(e.message)}});
+   try{const d=await post("/creative/react",{mid,emoji:b.dataset.emo});bar.querySelectorAll("[data-emo]").forEach(x=>{const e=x.dataset.emo;x.classList.toggle("on",d.mine===e);x.querySelector("small").textContent=(d.reacts||{})[e]||""});const w=bar.parentNode.querySelector(`[data-who="${mid}"]`),tot=Object.values(d.reacts||{}).reduce((a,b)=>a+b,0);if(w){w.hidden=!tot;w.innerHTML=whoLine(d);w.classList.remove("open");const l=$("wl_"+mid);if(l)l.hidden=true}}catch(e){toast(e.message)}});
   bar.querySelector("[data-cm]").onclick=()=>{const box=$("cm_"+mid);if(!box.hidden){box.hidden=true;return}crComments(mid,box)};
   bar.querySelector("[data-rep]").onclick=()=>crReport("media",mid)});
- root.querySelectorAll("[data-who]").forEach(b=>b.onclick=async()=>{const box=$("wl_"+b.dataset.who);if(!box.hidden){box.hidden=true;b.textContent="See who reacted";return}
-  box.hidden=false;box.innerHTML='<p class="note">Loading…</p>';b.textContent="Hide";
-  try{const L=(await getJSON("/reacts/"+b.dataset.who)).people||[];box.innerHTML=L.length?L.map(x=>`<div class="crwp"><span>${x.emoji}</span><b>${esc(x.name)}</b><small>${ago(x.created)}</small></div>`).join(""):'<p class="note">No reactions yet.</p>'}catch(e){box.innerHTML='<p class="note">Couldn\'t load. Try again.</p>'}})}
+ root.querySelectorAll("[data-who]").forEach(b=>b.onclick=async()=>{const box=$("wl_"+b.dataset.who);if(!box.hidden){box.hidden=true;b.classList.remove("open");return}
+  box.hidden=false;box.innerHTML='<p class="note">Loading…</p>';b.classList.add("open");
+  try{const L=(await getJSON("/reacts/"+b.dataset.who)).people||[];box.innerHTML=L.length?L.map(x=>`<div class="crwp"><span>${x.emoji}</span><b>${esc(x.name)}</b><small>${ago(x.created)}</small></div>`).join(""):'<p class="note">No reactions yet.</p>'}catch(e){box.innerHTML='<p class="note">Couldn\'t load the names right now. Try again in a moment.</p>'}})}
 const crLink=id=>location.origin+location.pathname+"?c="+encodeURIComponent(id);
 async function crShare(c,mine){const url=crLink(c.id),text=mine?`See my work on Creativfy 📸 ${c.name} · ${c.skill} in ${c.city}. Book me on WhatsApp from my page:`:`Check out ${c.name} (${c.skill}, ${c.city}) on Creativfy:`;
  if(navigator.share){try{await navigator.share({title:c.name+" on Creativfy",text,url});return}catch(e){if(e.name==="AbortError")return}}
