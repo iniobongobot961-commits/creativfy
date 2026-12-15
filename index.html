@@ -189,6 +189,7 @@ input[type=range]{width:100%;accent-color:var(--brand);height:32px}
 .cracts{display:flex;flex-wrap:wrap;gap:6px}.cracts .btn{min-height:38px;font-size:14px}
 .auth select,.auth textarea{width:100%;border:1px solid var(--line);border-radius:12px;padding:11px 12px;font-size:16px;margin-bottom:8px;background:#fff}.auth textarea{resize:vertical}
 .crlinks a.btn,a.crwa{text-decoration:none;color:inherit}a.crwa{color:#fff}
+.sback{position:sticky;top:0;float:left;z-index:5;width:40px;height:40px;margin:-4px 10px 4px -4px;border-radius:50%;background:#fff;border:1px solid var(--line);font-size:26px;line-height:1;font-weight:700;display:grid;place-items:center;box-shadow:0 2px 8px rgba(27,21,48,.12)}
 </style>
 </head>
 <body>
@@ -1338,7 +1339,12 @@ $("saveBtn").onclick=async()=>{const list=ls.get("saved",[]);const copy={...st,p
  while(list.length&&!ls.set("saved",list.slice(0,30)))list.pop();toast(ls.get("saved",[]).length?"Saved to My designs":"Phone storage is full")};
 
 // ---------- sheets: my designs, settings, template maker ----------
-function sheet(h){$("sheetBox").classList.remove("tall");$("sheetBox").innerHTML=h;$("sheet").hidden=false}
+function sheet(h){$("sheetBox").classList.remove("tall");$("sheetBox").innerHTML=`<button class="sback" id="sBack" aria-label="Back"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>`+h;$("sheet").hidden=false;$("sBack").onclick=()=>$("sheet").hidden=true}
+// the phone's Back button closes the open panel instead of leaving Creativfy
+(()=>{const sh=$("sheet");let pushed=false;
+ new MutationObserver(()=>{if(!sh.hidden&&!pushed){history.pushState({cfySheet:1},"");pushed=true}else if(sh.hidden&&pushed){pushed=false;if(history.state&&history.state.cfySheet)history.back()}}).observe(sh,{attributes:true,attributeFilter:["hidden"]});
+ addEventListener("popstate",()=>{if(pushed){pushed=false;sh.hidden=true}});
+})();
 // ---------- inspiration corner (fashion photos from Pexels) ----------
 const INSPO=[["♡ Saved","__saved"],["Trending","fashion editorial"],["Owambe","african party fashion"],["Aso ebi","african lace dress"],["Ankara","african print fashion"],["Agbada","african men traditional attire"],["Bridal","african bride"],["Kaftan","kaftan fashion"],["Street style","street style fashion"],["Men","men fashion"],["Kids","kids fashion"],["Makeup","makeup beauty portrait"],["Hair","braids hairstyle"],["Studio","studio portrait fashion"],["Couples","couple photoshoot"],["Graduation","graduation photoshoot"]];
 let IS={q:"fashion editorial",chip:"fashion editorial",page:0,photos:[],more:false,busy:false,scroll:0};
@@ -1484,6 +1490,20 @@ async function crAdminOpen(status){
   try{await post("/admin/creative",{pin:adminPin,id:b.dataset.id,action:a,note});toast({approve:"Approved, now live",reject:"Rejected",hide:"Hidden",feature:"Featured ⭐",unfeature:"No longer featured",delete:"Deleted"}[a]);crAdminOpen(status)}catch(e){toast(e.message)}});
 }
 $("crBtn").onclick=creativesOpen;
+// 🎁 give someone Pro (owner only)
+function giftOpen(){
+ sheet(`<h2>🎁 Give Pro</h2><p class="note" style="margin:0 0 10px">They need a Creativfy account first (Pro › Create an account). Type the phone number they signed up with.</p>
+  <div class="auth"><input id="gPh" type="tel" inputmode="tel" placeholder="Their phone number, e.g. 0803 000 0000"></div>
+  <button class="btn full" id="gLook">Check this number</button><p class="crst" id="gRes" hidden></p>
+  <div class="cracts" style="margin-top:8px"><button class="btn pri" data-days="30">+1 month</button><button class="btn pri" data-days="90">+3 months</button><button class="btn pri" data-days="365">+1 year</button><button class="btn" id="gRem" style="color:#b3261e">Remove Pro</button></div>
+  <button class="btn full" style="margin-top:12px" data-close>Close</button>`);crClose();
+ const run=async(action,days)=>{const phone=$("gPh").value.trim();if(!phone)return toast("Type their phone number");
+  try{const d=await post("/admin/gift",{pin:adminPin,phone,action,days});const u=d.user,r=$("gRes");r.hidden=false;
+   r.className="crst "+(u.pro?"live":"");r.textContent=`${u.name?u.name+" · ":""}${u.phone}: `+(u.pro?`👑 Pro until ${new Date(u.proUntil).toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"})}`:"not Pro");
+   if(action==="give")toast("Pro given 🎁");if(action==="remove")toast("Pro removed")}catch(e){const r=$("gRes");r.hidden=false;r.className="crst no";r.textContent=e.message}};
+ $("gLook").onclick=()=>run("look");$("gRem").onclick=()=>{if(confirm("Remove Pro from this number?"))run("remove")};
+ $("sheetBox").querySelectorAll("[data-days]").forEach(b=>b.onclick=()=>run("give",+b.dataset.days));
+}
 
 $("sheet").onclick=e=>{if(e.target.id==="sheet")$("sheet").hidden=true};
 $("savedBtn").onclick=()=>{const list=ls.get("saved",[]);sheet(`<h2>My designs</h2><p class="note" style="margin:0">${list.length?"Tap one to open it again.":"Designs you save appear here."}</p>
@@ -1500,12 +1520,14 @@ $("setBtn").onclick=()=>{sheet(`<h2>Settings</h2>
   <div class="f"><label for="tcat">Category</label><select id="tcat">${[...new Set(["Church","Greetings","Celebration","Business","Love","Quotes","Pidgin","Sympathy",...server.map(t=>t.cat)])].map(c=>`<option>${esc(c)}</option>`).join("")}<option value="__new">New category…</option></select></div>
   <div class="f" id="newCatW" hidden><label for="newCat">New category name</label><input type="text" id="newCat" maxlength="30"></div>
   <button class="btn pri full" id="pubT">Save as template for everyone</button></div>
+  <button class="btn full" style="margin-top:8px" id="giftBtn">🎁 Give Pro</button><button class="btn full" style="margin-top:8px" id="crAdm2">🛡 Creatives to approve</button>
   <button class="btn full" style="margin-top:8px" id="leave">Leave template maker</button>`:""}
  <button class="btn full" style="margin-top:14px" data-close>Close</button>
  <p class="note" style="text-align:center;margin-top:14px">Creativfy by IniArt™ · © 2026 Iniobong Obot. All rights reserved.</p>`);
  $("vl").value=ls.get("srlang","en-NG");$("vl").onchange=e=>ls.set("srlang",e.target.value);
  if($("mk"))$("mk").onchange=e=>{ls.set("mark",e.target.checked);updateMark();render()};if($("mkPro"))$("mkPro").onclick=()=>proSheet();
  if(admin){$("tcat").onchange=e=>$("newCatW").hidden=e.target.value!=="__new";
+  $("giftBtn").onclick=giftOpen;$("crAdm2").onclick=()=>crAdminOpen("pending");
   $("leave").onclick=()=>{admin=false;adminPin="";$("logo").querySelector(".admin-tag")?.remove();thumbs();$("sheet").hidden=true};
   $("pubT").onclick=async e=>{const name=$("tn").value.trim();let c=$("tcat").value;if(c==="__new")c=$("newCat").value.trim();if(!name)return toast("Give the template a name");if(!c)return toast("Give the new category a name");
    const t={name,cat:c,title:st.title,body:st.body,sign:st.sign};for(const k of STYLE_KEYS)if(st[k]!==undefined)t[k]=st[k];t.decoOn=st.decoOn;t.photo=await shrinkPhoto(st.photo,1080);t.dim=st.dim;t.bgimg=await shrinkPhoto(st.bgimg,1080);
