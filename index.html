@@ -213,6 +213,31 @@ input[type=range]{width:100%;accent-color:var(--brand);height:32px}
 .sttile{background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px;display:flex;flex-direction:column;gap:2px}.sttile b{font-size:20px}.sttile small{font-size:11px;color:#6b6385;line-height:1.2}
 .stl{font-size:12px;color:#6b6385;margin:10px 0 4px}.stbars{display:flex;gap:6px;align-items:flex-end;height:110px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px}
 .stbars>div{flex:1;height:100%;min-height:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:2px}.stbars i{display:block;width:70%;min-height:2px;max-height:calc(100% - 28px);border-radius:4px 4px 0 0}.stbars small{font-size:10px;color:#3b3355}.stbars em{font-size:10px;color:#8a82a3;font-style:normal}
+.crwrap{display:flex;flex-direction:column;gap:6px}.crwrap .crcard{flex:1}
+.crwab{display:flex;align-items:center;justify-content:center;gap:6px;background:#25d366;color:#fff;text-decoration:none;font-weight:700;font-size:14px;border-radius:999px;padding:8px 10px}
+.crwabar{position:sticky;bottom:-1px;margin:10px -4px -4px;padding:10px 4px 12px;background:linear-gradient(transparent,var(--bg,#faf7f2) 30%)}
+.crwabig{display:flex;align-items:center;justify-content:center;gap:8px;background:#25d366;color:#fff;text-decoration:none;font-weight:800;font-size:16px;border-radius:14px;padding:14px;box-shadow:0 6px 18px rgba(37,211,102,.35)}
+.crcar{display:flex;gap:0;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 0 10px;margin:0 -16px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.crcar::-webkit-scrollbar{display:none}
+.crcar>.crwrap{flex:0 0 min(64vw,300px);scroll-snap-align:center;transition:transform .18s ease-out,opacity .18s;transform-origin:center 60%;will-change:transform}
+.crcar>.crwrap.on .crcard{animation:crpop .38s cubic-bezier(.34,1.56,.64,1)}
+@keyframes crpop{0%{transform:scale(.96)}60%{transform:scale(1.035)}100%{transform:scale(1)}}
+.crcar>.crwrap.on .crcard{box-shadow:0 12px 28px rgba(27,21,48,.18)}
+.crcar .crimg{aspect-ratio:4/5}.crcount{text-align:center;font-size:12px;color:#8a82a3;margin:2px 0 0}
+#sheetBox.crth,.thprev.crth{background:var(--th-bg);color:var(--th-ink)}
+.crth h2{font-family:var(--th-f);letter-spacing:.2px}.crth .crbio,.crth .crcap,.crth .crk p{font-family:var(--th-bf)}
+.crth .note,.crth small{color:var(--th-sub)}.crth .linkb{color:var(--th-acc)}
+.crth .crpost,.crth .btn:not(.pri):not(.dark){background:var(--th-card);border-color:var(--th-line);color:var(--th-ink)}
+.crth .btn.dark{background:var(--th-acc);color:#fff}.crth .crr{background:var(--th-card);border-color:var(--th-line);color:var(--th-ink)}.crth .crr.on{border-color:var(--th-acc);background:color-mix(in srgb,var(--th-acc) 18%,var(--th-card))}
+.crth .crav{border:2px solid var(--th-acc)}.crth .crcm{border-color:var(--th-line)}.crth .crk{border-color:var(--th-line)}.crth .crkin input{background:var(--th-card);color:var(--th-ink);border-color:var(--th-line)}
+#sheetBox.crth .crwabar{background:linear-gradient(transparent,var(--th-solid) 30%)}#sheetBox.crth .sback{background:var(--th-card);color:var(--th-ink)}
+.crcard.crth{background:var(--th-bg);border-color:var(--th-line);color:var(--th-ink)}.crcard.crth b{font-family:var(--th-f);font-size:16px}.crcard.crth small{color:var(--th-sub)}
+.thlooks{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.thlook{background:none;border:0;padding:0;display:flex;flex-direction:column;align-items:center;gap:4px;font:inherit}
+.thlook i{width:100%;aspect-ratio:1;border-radius:14px;display:grid;place-items:center;border:2px solid transparent;box-shadow:0 1px 4px rgba(0,0,0,.12)}.thlook b{font-style:normal;border-radius:8px;padding:3px 8px;font-size:14px}
+.thlook.on i{border-color:#7c3aed;box-shadow:0 0 0 3px #e9ddff}.thlook small{font-size:12px}
+.thfonts{display:flex;gap:6px;overflow-x:auto;overflow-y:hidden;padding:4px 2px 8px;min-height:52px;align-items:center;scrollbar-width:none}.thfonts .chip{flex:none;font-size:17px;line-height:1.3;padding:8px 14px;height:auto;min-height:40px;white-space:nowrap}
+.thacc{display:flex;gap:8px;flex-wrap:wrap}.thacc button{width:34px;height:34px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #ddd;font-size:9px;color:#fff;font-weight:800}.thacc button.on{box-shadow:0 0 0 3px #7c3aed}
+.thprev{border-radius:16px;padding:12px;border:1px solid var(--line);margin-bottom:6px}.thprev .crhead{margin:0 0 8px}.thprev h2{font-size:22px}.thprev .crlinks{display:flex;gap:6px}
 </style>
 </head>
 <body>
@@ -1379,7 +1404,7 @@ $("saveBtn").onclick=needDesign(async()=>{const list=ls.get("saved",[]);const co
  while(list.length&&!ls.set("saved",list.slice(0,30)))list.pop();toast(ls.get("saved",[]).length?"Saved to My designs":"Phone storage is full")});
 
 // ---------- sheets: my designs, settings, template maker ----------
-function sheet(h){$("sheetBox").classList.remove("tall");$("sheetBox").innerHTML=`<button class="sback" id="sBack" aria-label="Back"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>`+h;$("sheet").hidden=false;$("sBack").onclick=()=>$("sheet").hidden=true}
+function sheet(h){$("sheetBox").classList.remove("tall","crth");$("sheetBox").style.cssText="";$("sheetBox").innerHTML=`<button class="sback" id="sBack" aria-label="Back"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>`+h;$("sheet").hidden=false;$("sBack").onclick=()=>$("sheet").hidden=true}
 // the phone's Back button closes the open panel instead of leaving Creativfy
 (()=>{const sh=$("sheet");let pushed=false;
  new MutationObserver(()=>{if(!sh.hidden&&!pushed){history.pushState({cfySheet:1},"");pushed=true}else if(sh.hidden&&pushed){pushed=false;if(history.state&&history.state.cfySheet)history.back()}}).observe(sh,{attributes:true,attributeFilter:["hidden"]});
@@ -1435,31 +1460,50 @@ function iView(x){sheet(`<button class="btn" data-iback>← Back</button>
   catch(err){b.disabled=false;b.textContent=old;toast("Could not get that photo. Try again.")}}}
 $("inspoBtn").onclick=inspoOpen;
 // ---------- 👥 creatives near you: photographers, designers and more ----------
-let CR={city:ls.get("crCity",""),skill:"",skills:[]};
+let CR={city:"",skill:"",skills:[],page:0};
 const crUrl=u=>API+u;
 const waNum=(n,country)=>{let d=String(n||"").replace(/\D/g,"");if(d.startsWith("0")&&/nigeria/i.test(country||"Nigeria"))d="234"+d.slice(1);return d};
 function crClose(){$("sheetBox").querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>$("sheet").hidden=true)}
 function creativesOpen(){
  sheet(`<h2>Creatives near you</h2><p class="note" style="margin:0 0 8px">Photographers, designers, makeup artists and more. See their work and chat with them on WhatsApp.</p>
-  <div class="isearch"><input id="crCity" type="search" placeholder="Your city, e.g. Uyo, Lagos, Abuja" value="${esc(CR.city)}" maxlength="40" enterkeyhint="search"><button class="btn dark" id="crGo">Find</button></div>
+  <div class="isearch"><input id="crCity" type="search" placeholder="Search a city (optional), e.g. Uyo" value="${esc(CR.city)}" maxlength="40" enterkeyhint="search"><button class="btn dark" id="crGo">Find</button></div>
   <div class="ichips" id="crSkills"></div><div class="iscroll" id="crList"><p class="note">Loading…</p></div>
   <button class="btn full" id="crMine" style="margin-top:8px">⭐ I'm a creative: list my work</button>
   ${admin?`<button class="btn full" id="crAdm" style="margin-top:8px">🛡 Creatives to check</button>`:""}
   <button class="btn full" style="margin-top:8px" data-close>Close</button>`);
  $("sheetBox").classList.add("tall");crClose();
- const go=()=>{CR.city=$("crCity").value.trim();ls.set("crCity",CR.city);crLoad()};
+ const go=()=>{CR.city=$("crCity").value.trim();crLoad()};
+ $("crCity").oninput=()=>{if(!$("crCity").value.trim()&&CR.city){CR.city="";crLoad()}};
  $("crGo").onclick=go;$("crCity").onkeydown=e=>{if(e.key==="Enter")go()};
  $("crMine").onclick=crMineOpen;if($("crAdm"))$("crAdm").onclick=()=>crAdminOpen("pending");
  crLoad();
 }
-async function crLoad(){const box=$("crList");if(!box)return;box.innerHTML='<p class="note">Loading…</p>';
+const waLink=c=>`https://wa.me/${waNum(c.whatsapp,c.country)}?text=${encodeURIComponent("Hello "+c.name+", I found you on Creativfy.")}`;
+const WA_SVG='<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.3 2.2 2.2 0 0 0 .2-1.3c-.1-.1-.3-.2-.6-.3z"/></svg>';
+const crCard=c=>`<div class="crwrap"><button class="crcard ${c.theme?"crth":""}" style="${c.theme?themeVars(c.theme):""}" data-cr="${esc(c.id)}"><div class="crimg">${c.media[0]?`<img src="${crUrl(c.media[0].url)}" loading="lazy" alt="">`:c.avatar?`<img src="${crUrl(c.avatar)}" loading="lazy" alt="">`:`<span>${esc((c.name||"?")[0])}</span>`}${c.featured?'<i class="crstar">⭐ Featured</i>':""}${c.avatar?`<img class="cravs" src="${crUrl(c.avatar)}" alt="">`:""}</div><b>${esc(c.name)}</b><small>${esc(c.skill)} · ${esc(c.city)}</small></button>${c.whatsapp?`<a class="crwab" href="${waLink(c)}" target="_blank" rel="noopener">${WA_SVG} WhatsApp</a>`:""}</div>`;
+// carousel: the card in the middle is big; cards to the sides shrink and fade, and pop up as they reach the middle
+let crFx=()=>{};
+function crCarousel(){const car=$("crCar");if(!car)return;let raf=0,last=-1;
+ const pad=()=>{const w=car.children[0]?car.children[0].offsetWidth:0;const p=Math.max(0,(car.clientWidth-w)/2)+"px";car.style.paddingLeft=p;car.style.paddingRight=p};pad();
+ crFx=()=>{raf=0;const cards=[...car.children],mid=car.scrollLeft+car.clientWidth/2;let best=0,bd=1e9;
+  cards.forEach((c,i)=>{const cx=c.offsetLeft+c.offsetWidth/2,d=Math.abs(cx-mid)/c.offsetWidth,k=Math.min(1,d);
+   c.style.transform=`scale(${(1-.16*k).toFixed(3)})`;c.style.opacity=(1-.45*k).toFixed(2);c.style.zIndex=String(10-Math.round(k*9));if(d<bd){bd=d;best=i}});
+  if(best!==last){last=best;cards.forEach((c,i)=>c.classList.toggle("on",i===best));const n=$("crCount");if(n)n.textContent=`${best+1} of ${cards.length}${$("crMoreB")?"+":""}`;
+   if(best>=cards.length-3&&$("crMoreB")&&!$("crMoreB").disabled)crMore($("crMoreB"))}};
+ car.addEventListener("scroll",()=>{if(!raf)raf=requestAnimationFrame(crFx)},{passive:true});addEventListener("resize",()=>{pad();crFx()});crFx()}
+async function crMore(btn){btn.disabled=true;btn.textContent="Loading…";CR.page++;
+ try{const d=await getJSON(`/creatives?city=${encodeURIComponent(CR.city)}&skill=${encodeURIComponent(CR.skill)}&page=${CR.page}`),L=d.creatives||[];
+  const g=$("crCar");g.insertAdjacentHTML("beforeend",L.map(crCard).join(""));g.querySelectorAll("[data-cr]").forEach(b=>b.onclick=()=>crView(b.dataset.cr));crFx();
+  if(L.length<30)btn.remove();else{btn.disabled=false;btn.textContent="Show more creatives"}}catch(e){btn.disabled=false;btn.textContent="Show more creatives";toast("Couldn't load more. Try again.")}}
+async function crLoad(){const box=$("crList");if(!box)return;box.innerHTML='<p class="note">Loading…</p>';CR.page=0;
  try{const d=await getJSON(`/creatives?city=${encodeURIComponent(CR.city)}&skill=${encodeURIComponent(CR.skill)}`);CR.skills=d.skills||[];
-  $("crSkills").innerHTML=[["","All"],...CR.skills.map(k=>[k,k])].map(([k,l])=>`<button class="chip ${CR.skill===k?"on":""}" data-sk="${esc(k)}">${esc(l)}</button>`).join("");
+  $("crSkills").innerHTML=(CR.city?`<button class="chip on" id="crAllC">✕ ${esc(CR.city)} · show all cities</button>`:"")+[["","All"],...CR.skills.map(k=>[k,k])].map(([k,l])=>`<button class="chip ${CR.skill===k?"on":""}" data-sk="${esc(k)}">${esc(l)}</button>`).join("");
   $("crSkills").querySelectorAll("[data-sk]").forEach(b=>b.onclick=()=>{CR.skill=b.dataset.sk;crLoad()});
+  if($("crAllC"))$("crAllC").onclick=()=>{CR.city="";$("crCity").value="";crLoad()};
   const L=d.creatives||[];
-  box.innerHTML=L.length?`<div class="crgrid">${L.map(c=>`<button class="crcard" data-cr="${esc(c.id)}"><div class="crimg">${c.media[0]?`<img src="${crUrl(c.media[0].url)}" loading="lazy" alt="">`:c.avatar?`<img src="${crUrl(c.avatar)}" loading="lazy" alt="">`:`<span>${esc((c.name||"?")[0])}</span>`}${c.featured?'<i class="crstar">⭐ Featured</i>':""}${c.avatar?`<img class="cravs" src="${crUrl(c.avatar)}" alt="">`:""}</div><b>${esc(c.name)}</b><small>${esc(c.skill)} · ${esc(c.city)}</small></button>`).join("")}</div>`
+  box.innerHTML=L.length?`<div class="crcar" id="crCar">${L.map(crCard).join("")}</div><p class="crcount" id="crCount"></p>${L.length>=30?'<button class="btn full" id="crMoreB" style="margin-top:6px">Show more creatives</button>':""}`
    :`<p class="note" style="padding:10px 0">No creatives listed${CR.city?" in "+esc(CR.city):""}${CR.skill?" for "+esc(CR.skill):""} yet. Are you one? Tap the button below and list your work.</p>`;
-  box.querySelectorAll("[data-cr]").forEach(b=>b.onclick=()=>crView(b.dataset.cr));
+  box.querySelectorAll("[data-cr]").forEach(b=>b.onclick=()=>crView(b.dataset.cr));if($("crMoreB"))$("crMoreB").onclick=e=>crMore(e.target);if(L.length)crCarousel();
  }catch(e){box.innerHTML='<p class="note">Couldn\'t load the creatives. Check your internet and try again.</p>'}
  // 🔔 new comments on my posts
  if(user&&$("crMine")){try{const m=await getJSON("/creative/mine");const n=m.creative&&m.creative.newComments;if(n&&$("crMine"))$("crMine").innerHTML=`⭐ My creative profile <span class="crbell">🔔 ${n}</span>`;else if(m.creative&&$("crMine"))$("crMine").textContent="⭐ My creative profile"}catch(e){}}}
@@ -1494,19 +1538,34 @@ async function crShare(c,mine){const url=crLink(c.id),text=mine?`See my work on 
   <a class="btn full" style="margin-top:8px;display:flex;justify-content:center;align-items:center;text-decoration:none;color:inherit;width:100%;box-sizing:border-box" href="https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}" target="_blank" rel="noopener">Share on Facebook</a>
   <button class="btn full" id="shCopy" style="margin-top:8px">📋 Copy link</button><button class="btn full" style="margin-top:8px" data-close>Close</button>`);crClose();
  $("shCopy").onclick=async()=>{try{await navigator.clipboard.writeText(url);toast("Link copied. Paste it in your bio or Status.")}catch(e){$("shL").select();toast("Hold the link to copy it")}}}
+// 🎨 page styles creatives can choose
+const LOOKS={clean:{n:"Clean",bg:"#faf7f2",solid:"#faf7f2",card:"#ffffff",ink:"#1b1530",sub:"#6b6385",line:"#ebe5f2",acc:"#7c3aed"},
+ midnight:{n:"Midnight",bg:"linear-gradient(170deg,#151029,#2b1e52)",solid:"#211845",card:"#261c47",ink:"#f4f0ff",sub:"#b9b0d6",line:"#3a2f63",acc:"#a78bfa"},
+ gold:{n:"Gold luxe",bg:"linear-gradient(170deg,#0f0d0a,#2a2216)",solid:"#1c1710",card:"#1f1a12",ink:"#f6e7c1",sub:"#c9b58a",line:"#3b3020",acc:"#d4af37"},
+ blush:{n:"Blush",bg:"linear-gradient(170deg,#fff1f4,#fde4ea)",solid:"#fdeaee",card:"#ffffff",ink:"#4a2333",sub:"#8c5b6c",line:"#f5d3dc",acc:"#e11d64"},
+ ocean:{n:"Ocean",bg:"linear-gradient(170deg,#e6f6ff,#e9fbf6)",solid:"#e8f8fa",card:"#ffffff",ink:"#0d3046",sub:"#4b6b7d",line:"#cfe9f2",acc:"#0891b2"},
+ earth:{n:"Earthy",bg:"linear-gradient(170deg,#f5eee3,#eadcc8)",solid:"#efe4d4",card:"#fffaf2",ink:"#3e2c1c",sub:"#7a644c",line:"#e2d2bb",acc:"#b45309"},
+ sunshine:{n:"Sunshine",bg:"linear-gradient(170deg,#fff8d6,#ffe9b3)",solid:"#fff1c4",card:"#ffffff",ink:"#3d2e00",sub:"#7a6420",line:"#f4e1a1",acc:"#f97316"},
+ forest:{n:"Forest",bg:"linear-gradient(170deg,#0e2a22,#14412f)",solid:"#123628",card:"#173f30",ink:"#e8f6ee",sub:"#a5cdb8",line:"#24563f",acc:"#34d399"}};
+const TEXT_FONTS=["Poppins","Lora","Montserrat","Raleway","Merriweather","Baloo 2","Kalam","Cormorant Garamond"];
+const ACCENTS=["","#7c3aed","#e11d64","#f97316","#d4af37","#16a34a","#0891b2","#2563eb","#111827"];
+function themeVars(t){t=t||{};const L=LOOKS[t.look]||LOOKS.clean,a=t.accent||L.acc;
+ return `--th-bg:${L.bg};--th-solid:${L.solid};--th-card:${L.card};--th-ink:${L.ink};--th-sub:${L.sub};--th-line:${L.line};--th-acc:${a};--th-f:"${t.font||"Poppins"}",Poppins,sans-serif;--th-bf:"${t.text||"Poppins"}",Poppins,sans-serif`}
+function applyTheme(el,t){if(!t)return;el.classList.add("crth");el.style.cssText+=themeVars(t);if(document.fonts){document.fonts.load(`700 30px "${t.font||"Poppins"}"`).catch(()=>0);document.fonts.load(`400 16px "${t.text||"Poppins"}"`).catch(()=>0)}}
 async function crView(id){
  let c;try{const d=await getJSON("/creatives/"+encodeURIComponent(id));c=d.creative;if(d.emoji)crEmo=d.emoji}catch(e){return toast(e.message||"Couldn't open this profile")}
  const wa=waNum(c.whatsapp,c.country),host=l=>{try{return new URL(l).hostname.replace(/^www\./,"")}catch(e){return "link"}};
  sheet(`<button class="linkb" id="crBack">‹ All creatives</button>
   <div class="crhead">${c.avatar?`<img class="crav" src="${crUrl(c.avatar)}" alt="">`:`<span class="crav">${esc((c.name||"?")[0])}</span>`}<div><h2>${esc(c.name)}${c.featured?" ⭐":""}</h2><p class="note" style="margin:0">${esc(c.skill)} · ${esc(c.city)}${c.country?", "+esc(c.country):""}</p></div></div>
-  ${c.bio?`<p style="margin:0 0 10px;white-space:pre-line">${esc(c.bio)}</p>`:""}
-  <a class="btn pri full crwa" href="https://wa.me/${wa}?text=${encodeURIComponent("Hello "+c.name+", I found you on Creativfy.")}" target="_blank" rel="noopener">💬 Chat on WhatsApp</a>
+  ${c.bio?`<p class="crbio" style="margin:0 0 10px;white-space:pre-line">${esc(c.bio)}</p>`:""}
+  ${c.yours?`<button class="btn dark full" id="crEdit">✏️ Edit my profile</button>`:""}
   <div class="crlinks"><button class="btn" id="crShr">🔗 ${c.yours?"Share my profile":"Share"}</button>${c.instagram?`<a class="btn" href="https://instagram.com/${encodeURIComponent(c.instagram)}" target="_blank" rel="noopener">📷 @${esc(c.instagram)}</a>`:""}${(c.links||[]).map(l=>`<a class="btn" href="${esc(l)}" target="_blank" rel="noopener">▶ ${esc(host(l))}</a>`).join("")}</div>
   <div class="crposts">${(c.media||[]).map(m=>`<div class="crpost">${m.kind==="video"?`<video src="${crUrl(m.url)}" controls playsinline preload="metadata"></video>`:`<img src="${crUrl(m.url)}" loading="lazy" alt="Work by ${esc(c.name)}" data-big="${crUrl(m.url)}">`}${m.caption?`<p class="crcap">${esc(m.caption)}</p>`:""}${crBar(m)}</div>`).join("")||'<p class="note">No work posted yet.</p>'}</div>
   <p class="note">Agree on the price and details before any work, and meet in safe places. Creativfy lists creatives but isn't part of your deal.</p>
   ${c.yours?"":`<button class="linkb" id="crRepP" style="color:#b3261e">⚑ Report this profile</button>`}
-  <button class="btn full" data-close>Close</button>`);
- $("sheetBox").classList.add("tall");$("sheetBox").scrollTop=0;crClose();$("crBack").onclick=creativesOpen;
+  <button class="btn full" data-close>Close</button>
+  ${wa&&!c.yours?`<div class="crwabar"><a class="crwabig" href="https://wa.me/${wa}?text=${encodeURIComponent("Hello "+c.name+", I found you on Creativfy.")}" target="_blank" rel="noopener">${WA_SVG.replace(/16/g,"22")} Chat with ${esc(c.name.split(" ")[0])} on WhatsApp</a></div>`:""}`);
+ $("sheetBox").classList.add("tall");applyTheme($("sheetBox"),c.theme);$("sheetBox").scrollTop=0;crClose();$("crBack").onclick=creativesOpen;if($("crEdit"))$("crEdit").onclick=crMineOpen;
  $("sheetBox").querySelectorAll("[data-big]").forEach(im=>im.onclick=()=>window.open(im.dataset.big,"_blank"));
  $("crShr").onclick=()=>crShare(c,c.yours);crWire($("sheetBox"));if($("crRepP"))$("crRepP").onclick=()=>crReport("creative",c.id);
 }
@@ -1541,7 +1600,14 @@ async function crMineOpen(){
   <button class="linkb" id="cfBioAI" type="button">✨ Help me write this better</button>
   <label class="crl">Instagram (optional)</label><input id="cfI" maxlength="40" placeholder="Instagram name" value="${esc(c.instagram||"")}">
   <label class="crl">Links (optional)</label><textarea id="cfL" rows="2" placeholder="YouTube, TikTok or your page, one per line">${esc((c.links||[]).join("\n"))}</textarea>
-  <button class="btn pri full" id="cfSave"></button></div>
+  </div>
+  <h3 style="margin:16px 0 4px">🎨 My page style</h3><p class="note" style="margin:0 0 8px">Choose how your page looks to clients.</p>
+  <div class="thlooks" id="thLooks">${Object.entries(LOOKS).map(([k,L])=>`<button type="button" class="thlook" data-look="${k}"><i style="background:${L.bg}"><b style="background:${L.card};color:${L.ink}">Aa</b></i><small>${L.n}</small></button>`).join("")}</div>
+  <label class="crl">Font for your name</label><div class="thfonts" id="thF">${FONTS.map(([f,l])=>`<button type="button" class="chip" data-f="${esc(f)}" style="font-family:'${f}'">${esc(f.split(" ")[0])}</button>`).join("")}</div>
+  <label class="crl">Font for your text</label><div class="thfonts" id="thT">${TEXT_FONTS.map(f=>`<button type="button" class="chip" data-t="${esc(f)}" style="font-family:'${f}'">${esc(f.split(" ")[0])}</button>`).join("")}</div>
+  <label class="crl">Accent colour</label><div class="thacc" id="thA">${ACCENTS.map(a=>`<button type="button" data-a="${a}" style="background:${a||"conic-gradient(#7c3aed,#e11d64,#f97316,#16a34a,#0891b2,#7c3aed)"}" aria-label="${a||"Match the look"}">${a?"":"Auto"}</button>`).join("")}</div>
+  <p class="crl" style="margin-top:12px">Preview</p><div class="thprev" id="thPrev"></div>
+  <div class="auth"><button class="btn pri full" id="cfSave"></button></div>
   ${c.id?`<h3 style="margin:16px 0 6px">My work</h3><p class="note" style="margin:0 0 8px">Up to ${lim.photo} photos and ${lim.video} short videos (a minute, 25 MB each). People can react and comment on each one.</p>
    <div class="crgal mine">${M.map(m=>`<div class="crm">${m.kind==="video"?`<video src="${crUrl(m.url)}" muted playsinline preload="metadata"></video>`:`<img src="${crUrl(m.url)}" alt="">`}${m.status==="review"?'<i class="crchk">Being checked</i>':""}<button data-del="${esc(m.id)}" aria-label="Delete">✕</button></div>`).join("")}</div>
    <div class="auth" style="margin-top:8px"><input id="cfCap" maxlength="200" placeholder="Say something about the next photo or video (optional)"></div>
@@ -1554,7 +1620,17 @@ async function crMineOpen(){
   <button class="btn full" style="margin-top:8px" data-close>Close</button>`);
  $("sheetBox").classList.add("tall");crClose();$("crBack").onclick=creativesOpen;
  let hasAv=!!c.avatar||!!crAvPending;if(crAvPending)$("cfAvB").innerHTML=`<img src="${URL.createObjectURL(crAvPending)}" alt="">`;
- const form=()=>({name:$("cfN").value.trim(),skill:$("cfS").value,city:$("cfC").value.trim(),country:$("cfK").value,whatsapp:$("cfW").value,instagram:$("cfI").value,bio:$("cfB").value.trim(),links:$("cfL").value.split(/\s+/).filter(Boolean)});
+ let TH={look:"clean",font:"Poppins",text:"Poppins",accent:"",...(c.theme||{})};
+ const thUI=()=>{$("thLooks").querySelectorAll("[data-look]").forEach(b=>b.classList.toggle("on",b.dataset.look===TH.look));
+  $("thF").querySelectorAll("[data-f]").forEach(b=>b.classList.toggle("on",b.dataset.f===TH.font));$("thT").querySelectorAll("[data-t]").forEach(b=>b.classList.toggle("on",b.dataset.t===TH.text));
+  $("thA").querySelectorAll("[data-a]").forEach(b=>b.classList.toggle("on",b.dataset.a===(TH.accent||"")));
+  const pv=$("thPrev");pv.className="thprev crth";pv.style.cssText=themeVars(TH);if(document.fonts){document.fonts.load(`700 30px "${TH.font}"`).catch(()=>0);document.fonts.load(`400 16px "${TH.text}"`).catch(()=>0)}
+  const nm=$("cfN").value.trim()||"Your name",bio=$("cfB").value.trim()||"A few words about your work show here.";
+  pv.innerHTML=`<div class="crhead">${c.avatar?`<img class="crav" src="${crUrl(c.avatar)}" alt="">`:`<span class="crav">${esc(nm[0])}</span>`}<div><h2>${esc(nm)}</h2><p class="note" style="margin:0">${esc($("cfS").value||"Creative")} · ${esc($("cfC").value||"Your city")}</p></div></div><p class="crbio">${esc(bio.slice(0,140))}${bio.length>140?"…":""}</p><div class="crlinks"><span class="btn">🔗 Share</span><span class="crr on">❤️<small>12</small></span></div>`};
+ $("thLooks").querySelectorAll("[data-look]").forEach(b=>b.onclick=()=>{TH.look=b.dataset.look;thUI()});
+ $("thF").querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{TH.font=b.dataset.f;thUI()});$("thT").querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{TH.text=b.dataset.t;thUI()});
+ $("thA").querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>{TH.accent=b.dataset.a;thUI()});thUI();
+ const form=()=>({theme:TH,name:$("cfN").value.trim(),skill:$("cfS").value,city:$("cfC").value.trim(),country:$("cfK").value,whatsapp:$("cfW").value,instagram:$("cfI").value,bio:$("cfB").value.trim(),links:$("cfL").value.split(/\s+/).filter(Boolean)});
  // the helper: asks for the next missing thing, and the Publish button stays locked until everything with ✱ is filled
  const check=()=>{const m=crMissing(form(),hasAv),b=$("cfSave"),h=$("cfHelp");
   ["avatar","name","skill","city","whatsapp","bio"].forEach(k=>{const el={avatar:"cfAvB",name:"cfN",skill:"cfS",city:"cfC",whatsapp:"cfW",bio:"cfB"}[k];$(el).classList.toggle("need",m.includes(k))});
@@ -1562,7 +1638,7 @@ async function crMineOpen(){
   if(m.length){h.hidden=false;h.innerHTML=`<b>✨ ${m.length===1?"One more thing":"Almost there"}</b> ${esc(CR_ASK[m[0]])}${m[0]==="bio"&&bl?` <small>(${bl}/30 letters)</small>`:""}${m.length>1?`<small> · ${m.length} things left</small>`:""}`}
   else{h.hidden=c.status==="live";h.innerHTML="<b>✅ All set.</b> Tap Publish and your profile goes live straight away."}
   b.disabled=!!m.length;b.textContent=c.status==="live"?"Save changes":m.length?"Fill the ✱ items to publish":"Publish my profile"};
- ["cfN","cfS","cfC","cfW","cfB"].forEach(i=>{$(i).oninput=check;$(i).onchange=check});check();
+ ["cfN","cfS","cfC","cfW","cfB"].forEach(i=>{$(i).oninput=()=>{check();thUI()};$(i).onchange=()=>{check();thUI()}});check();
  $("cfAvB").onclick=()=>$("cfAv").click();
  $("cfAv").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
   try{const small=await crJpeg(f,800,.85);if(!c.id){crAvPending=small;hasAv=true;$("cfAvB").innerHTML=`<img src="${URL.createObjectURL(small)}" alt="">`;check();return}
