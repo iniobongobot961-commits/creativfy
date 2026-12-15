@@ -173,6 +173,22 @@ input[type=range]{width:100%;accent-color:var(--brand);height:32px}
 .switch{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
 .switch input{width:22px;height:22px;accent-color:var(--brand)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.crgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.crcard{display:flex;flex-direction:column;gap:2px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:6px 6px 10px;font:inherit;color:inherit}
+.crcard b{font-size:14px;padding:4px 4px 0}.crcard small{font-size:12px;opacity:.7;padding:0 4px}
+.crimg{position:relative;aspect-ratio:4/5;border-radius:12px;overflow:hidden;background:#efe9f7;display:grid;place-items:center}
+.crimg img{width:100%;height:100%;object-fit:cover}.crimg span{font-size:42px;font-weight:800;opacity:.4}
+.crstar{position:absolute;top:6px;left:6px;background:#e9b949;color:#2a1606;font-style:normal;font-size:11px;font-weight:800;padding:3px 8px;border-radius:999px}
+.crgal{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:12px 0}.crgal img,.crgal video{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:10px;background:#000}
+.crgal.mine{grid-template-columns:repeat(3,1fr)}.crm{position:relative}.crm button{position:absolute;top:4px;right:4px;width:28px;height:28px;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;font-weight:800}
+.crlinks{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.crlinks .btn{min-height:38px;font-size:14px;display:inline-flex;align-items:center}
+.crwa{display:flex;align-items:center;justify-content:center;text-decoration:none}
+.crst{margin:0 0 10px;padding:10px 12px;border-radius:12px;background:#f3eff9;font-size:14px}.crst.wait{background:#fff6dc}.crst.live{background:#e6f6ea}.crst.no{background:#fdecea}
+.cradm{border-top:1px solid var(--line);padding:12px 0}.cradm small{display:block;opacity:.75;font-size:12px}.cradm p{margin:6px 0;font-size:14px}
+.cracts{display:flex;flex-wrap:wrap;gap:6px}.cracts .btn{min-height:38px;font-size:14px}
+.auth select,.auth textarea{width:100%;border:1px solid var(--line);border-radius:12px;padding:11px 12px;font-size:16px;margin-bottom:8px;background:#fff}.auth textarea{resize:vertical}
+.crlinks a.btn,a.crwa{text-decoration:none;color:inherit}a.crwa{color:#fff}
 </style>
 </head>
 <body>
@@ -183,6 +199,7 @@ input[type=range]{width:100%;accent-color:var(--brand);height:32px}
   <button class="logo" id="logo" aria-label="Creativfy by IniArt">CREATIVFY<small class="by">by IniArt™</small></button>
   <div class="hbtns">
    <button class="probtn" id="proBtn" aria-label="Creativfy Pro">✨ Pro</button>
+   <button class="ibtn" id="crBtn" aria-label="Creatives near you"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c.8-3.4 3.2-5 6-5s5.2 1.6 6 5"/><circle cx="17.5" cy="9" r="2.4"/><path d="M16 14.6c2.6-.3 4.6 1.2 5 4.4"/></svg></button>
    <button class="ibtn" id="inspoBtn" aria-label="Fashion inspiration"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-5-5L5 21"/></svg></button>
    <button class="ibtn" id="savedBtn" aria-label="My designs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></button>
    <button class="ibtn" id="setBtn" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></button>
@@ -1101,10 +1118,11 @@ $("mic").onclick=()=>longListen($("mic"),$("ask"),t=>create(t),on=>{if(on){$("as
 function fileName(){return"creativfy-"+(st.title||"design").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,30)+".png"}
 function blob(){return new Promise(r=>full().toBlob(r,"image/png"))}
 const animOn=()=>st.fx&&st.fx!=="none";
-function vidType(){if(!window.MediaRecorder)return null;for(const m of["video/mp4;codecs=avc1","video/mp4","video/webm;codecs=vp9","video/webm"])if(MediaRecorder.isTypeSupported(m))return m;return null}
+function vidType(snd){if(!window.MediaRecorder)return null;for(const m of snd?["video/mp4;codecs=avc1,mp4a.40.2","video/mp4;codecs=avc1,opus","video/mp4","video/webm;codecs=vp9,opus","video/webm"]:["video/mp4;codecs=avc1","video/mp4","video/webm;codecs=vp9","video/webm"])if(MediaRecorder.isTypeSupported(m))return m;return null}
 // Turn a fragmented MP4 (what phone browsers record) into a normal MP4 with the full
 // length in its header, so WhatsApp and other players play the whole video.
 // Single video track only; anything else is returned unchanged.
+// Phone browsers record "fragmented" MP4 that WhatsApp cuts short; rewrite it as a normal MP4 (picture and sound).
 function defragMp4(buf) {
   const u8 = new Uint8Array(buf), dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
   const type = o => String.fromCharCode(u8[o + 4], u8[o + 5], u8[o + 6], u8[o + 7]);
@@ -1112,111 +1130,195 @@ function defragMp4(buf) {
     const out = [];
     for (let o = start; o + 8 <= end;) {
       let size = dv.getUint32(o), hdr = 8;
-      if (size === 1) { size = Number(dv.getBigUint64(o + 8)); hdr = 16 } else if (size === 0) size = end - o;
+      if (size === 1) { size = Number(dv.getBigUint64(o + 8)); hdr = 16; } else if (size === 0) size = end - o;
       if (size < hdr || o + size > end) break;
-      out.push({ t: type(o), o, size, p: o + hdr, e: o + size });
-      o += size;
+      out.push({ t: type(o), o, size, p: o + hdr, e: o + size }); o += size;
     }
     return out;
   }
-  const find = (list, t) => list.find(b => b.t === t);
-  const top = boxes(0, u8.length);
-  const ftyp = find(top, "ftyp"), moov = find(top, "moov"), moofs = top.filter(b => b.t === "moof");
+  const find = (l, t) => l.find(b => b.t === t), ver = b => u8[b.p];
+  const top = boxes(0, u8.length), ftyp = find(top, "ftyp"), moov = find(top, "moov"), moofs = top.filter(b => b.t === "moof");
   if (!ftyp || !moov || !moofs.length) return buf;
-  const mk = moov.p, mc = boxes(mk, moov.e);
-  const traks = mc.filter(b => b.t === "trak");
-  if (traks.length !== 1) return buf;
-  const mvhd = find(mc, "mvhd"), trak = traks[0], tc = boxes(trak.p, trak.e);
-  const tkhd = find(tc, "tkhd"), mdia = find(tc, "mdia"), dc = boxes(mdia.p, mdia.e);
-  const mdhd = find(dc, "mdhd"), hdlr = find(dc, "hdlr"), minf = find(dc, "minf"), ic = boxes(minf.p, minf.e);
-  const stbl = find(ic, "stbl"), sc = boxes(stbl.p, stbl.e), stsd = find(sc, "stsd");
-  const mvex = find(mc, "mvex"), trex = mvex && find(boxes(mvex.p, mvex.e), "trex");
-  if (!mvhd || !tkhd || !mdhd || !hdlr || !stsd) return buf;
-  const ver = b => u8[b.p];
-  const mdTs = dv.getUint32(mdhd.p + (ver(mdhd) ? 20 : 12)), mvTs = dv.getUint32(mvhd.p + (ver(mvhd) ? 20 : 12));
-  let dDur = trex ? dv.getUint32(trex.p + 12) : 0, dSize = trex ? dv.getUint32(trex.p + 16) : 0, dFlags = trex ? dv.getUint32(trex.p + 20) : 0;
-  const samples = [];
-  for (const mf of moofs) {
-    for (const traf of boxes(mf.p, mf.e).filter(b => b.t === "traf")) {
-      const fc = boxes(traf.p, traf.e), tfhd = find(fc, "tfhd");
-      const tf = dv.getUint32(tfhd.p) & 0xffffff; let q = tfhd.p + 8;
-      let base = mf.o, sDur = dDur, sSize = dSize, sFlags = dFlags;
-      if (tf & 1) { base = Number(dv.getBigUint64(q)); q += 8 }
-      if (tf & 2) q += 4;
-      if (tf & 8) { sDur = dv.getUint32(q); q += 4 }
-      if (tf & 0x10) { sSize = dv.getUint32(q); q += 4 }
-      if (tf & 0x20) { sFlags = dv.getUint32(q); q += 4 }
-      for (const trun of fc.filter(b => b.t === "trun")) {
-        const rf = dv.getUint32(trun.p) & 0xffffff, rv = u8[trun.p], n = dv.getUint32(trun.p + 4);
-        let r = trun.p + 8, off = base;
-        if (rf & 1) { off = base + dv.getInt32(r); r += 4 }
-        let first = null; if (rf & 4) { first = dv.getUint32(r); r += 4 }
-        for (let i = 0; i < n; i++) {
-          let d = sDur, s = sSize, f = i === 0 && first !== null ? first : sFlags, c = 0;
-          if (rf & 0x100) { d = dv.getUint32(r); r += 4 }
-          if (rf & 0x200) { s = dv.getUint32(r); r += 4 }
-          if (rf & 0x400) { f = dv.getUint32(r); r += 4 }
-          if (rf & 0x800) { c = rv ? dv.getInt32(r) : dv.getUint32(r); r += 4 }
-          if (off + s > u8.length) return buf;
-          samples.push({ off, s, d, sync: !(f & 0x10000), c });
-          off += s;
-        }
+  const mc = boxes(moov.p, moov.e), mvhd = find(mc, "mvhd"), mvex = find(mc, "mvex");
+  const trexs = mvex ? boxes(mvex.p, mvex.e).filter(b => b.t === "trex") : [];
+  const mvTs = dv.getUint32(mvhd.p + (ver(mvhd) ? 20 : 12));
+  const tracks = mc.filter(b => b.t === "trak").map(trak => {
+    const tc = boxes(trak.p, trak.e), tkhd = find(tc, "tkhd"), mdia = find(tc, "mdia"), dc = boxes(mdia.p, mdia.e);
+    const mdhd = find(dc, "mdhd"), hdlr = find(dc, "hdlr"), minf = find(dc, "minf"), ic = boxes(minf.p, minf.e), stbl = find(ic, "stbl"), sc = boxes(stbl.p, stbl.e);
+    const id = dv.getUint32(tkhd.p + (ver(tkhd) ? 20 : 12)), trex = trexs.find(x => dv.getUint32(x.p + 4) === id);
+    return { trak, tc, tkhd, mdhd, hdlr, ic, stsd: find(sc, "stsd"), id, ts: dv.getUint32(mdhd.p + (ver(mdhd) ? 20 : 12)),
+      dDur: trex ? dv.getUint32(trex.p + 12) : 0, dSize: trex ? dv.getUint32(trex.p + 16) : 0, dFlags: trex ? dv.getUint32(trex.p + 20) : 0, samples: [] };
+  });
+  if (!tracks.length || tracks.some(t => !t.stsd)) return buf;
+  for (const mf of moofs) for (const traf of boxes(mf.p, mf.e).filter(b => b.t === "traf")) {
+    const fc = boxes(traf.p, traf.e), tfhd = find(fc, "tfhd"), tf = dv.getUint32(tfhd.p) & 0xffffff, tid = dv.getUint32(tfhd.p + 4);
+    const T = tracks.find(t => t.id === tid); if (!T) continue;
+    let q = tfhd.p + 8, base = mf.o, sDur = T.dDur, sSize = T.dSize, sFlags = T.dFlags;
+    if (tf & 1) { base = Number(dv.getBigUint64(q)); q += 8; } if (tf & 2) q += 4;
+    if (tf & 8) { sDur = dv.getUint32(q); q += 4; } if (tf & 0x10) { sSize = dv.getUint32(q); q += 4; } if (tf & 0x20) { sFlags = dv.getUint32(q); q += 4; }
+    for (const trun of fc.filter(b => b.t === "trun")) {
+      const rf = dv.getUint32(trun.p) & 0xffffff, rv = u8[trun.p], n = dv.getUint32(trun.p + 4);
+      let r = trun.p + 8, off = base; if (rf & 1) { off = base + dv.getInt32(r); r += 4; }
+      let first = null; if (rf & 4) { first = dv.getUint32(r); r += 4; }
+      for (let i = 0; i < n; i++) {
+        let d = sDur, s = sSize, f = i === 0 && first !== null ? first : sFlags, c = 0;
+        if (rf & 0x100) { d = dv.getUint32(r); r += 4; } if (rf & 0x200) { s = dv.getUint32(r); r += 4; }
+        if (rf & 0x400) { f = dv.getUint32(r); r += 4; } if (rf & 0x800) { c = rv ? dv.getInt32(r) : dv.getUint32(r); r += 4; }
+        if (off + s > u8.length) return buf;
+        T.samples.push({ off, s, d, sync: !(f & 0x10000), c }); off += s;
       }
     }
   }
-  if (!samples.length) return buf;
-  // last sample often has no duration: give it the average
-  const known = samples.filter(x => x.d > 0), avg = known.length ? Math.round(known.reduce((a, x) => a + x.d, 0) / known.length) : Math.round(mdTs / 30);
-  samples.forEach(x => { if (!(x.d > 0)) x.d = avg });
-  const total = samples.reduce((a, x) => a + x.d, 0), mvDur = Math.round(total * mvTs / mdTs);
-
-  // ---- writers ----
-  const parts = [];
-  const u32 = v => { const b = new Uint8Array(4); new DataView(b.buffer).setUint32(0, v >>> 0); return b };
-  const cat = arr => { const n = arr.reduce((a, x) => a + x.length, 0), o = new Uint8Array(n); let p = 0; for (const x of arr) { o.set(x, p); p += x.length } return o };
-  const box = (t, ...kids) => { const body = cat(kids); return cat([u32(body.length + 8), new TextEncoder().encode(t), body]) };
-  const full = (t, v, f, ...kids) => box(t, u32((v << 24) | f), ...kids);
+  const live = tracks.filter(t => t.samples.length); if (!live.length) return buf;
+  live.forEach(T => { const known = T.samples.filter(x => x.d > 0), avg = known.length ? Math.round(known.reduce((a, x) => a + x.d, 0) / known.length) : 1; T.samples.forEach(x => { if (!(x.d > 0)) x.d = avg; }); T.total = T.samples.reduce((a, x) => a + x.d, 0); T.mvDur = Math.round(T.total * mvTs / T.ts); T.bytes = T.samples.reduce((a, x) => a + x.s, 0); });
+  const u32 = v => { const b = new Uint8Array(4); new DataView(b.buffer).setUint32(0, v >>> 0); return b; };
+  const cat = arr => { const n = arr.reduce((a, x) => a + x.length, 0), o = new Uint8Array(n); let p = 0; for (const x of arr) { o.set(x, p); p += x.length; } return o; };
+  const box = (t, ...k) => { const body = cat(k); return cat([u32(body.length + 8), new TextEncoder().encode(t), body]); };
+  const full = (t, v, f, ...k) => box(t, u32((v << 24) | f), ...k);
   const copy = b => u8.slice(b.o, b.e);
-  const setDur = (b, offV0, offV1, dur) => { const c = copy(b), d = new DataView(c.buffer), h = b.p - b.o; if (ver(b)) d.setBigUint64(h + offV1, BigInt(dur)); else d.setUint32(h + offV0, dur); return c };
-  // stts: run-length durations
-  const stts = []; for (const x of samples) { const l = stts[stts.length - 1]; if (l && l[1] === x.d) l[0]++; else stts.push([1, x.d]) }
-  const sttsB = full("stts", 0, 0, u32(stts.length), ...stts.flatMap(([n, d]) => [u32(n), u32(d)]));
-  const hasC = samples.some(x => x.c);
-  const cttsB = hasC ? full("ctts", 0, 0, u32(samples.length), ...samples.flatMap(x => [u32(1), u32(x.c)])) : new Uint8Array(0);
-  const syncs = samples.map((x, i) => x.sync ? i + 1 : 0).filter(Boolean);
-  const stssB = syncs.length && syncs.length < samples.length ? full("stss", 0, 0, u32(syncs.length), ...syncs.map(u32)) : new Uint8Array(0);
-  const stscB = full("stsc", 0, 0, u32(1), u32(1), u32(samples.length), u32(1));
-  const stszB = full("stsz", 0, 0, u32(0), u32(samples.length), ...samples.map(x => u32(x.s)));
-  const build = chunkOff => {
-    const stcoB = full("stco", 0, 0, u32(1), u32(chunkOff));
-    const stblB = box("stbl", copy(stsd), sttsB, cttsB, stssB, stscB, stszB, stcoB);
-    const minfB = box("minf", ...ic.filter(b => b.t !== "stbl").map(copy), stblB);
-    const mdiaB = box("mdia", setDur(mdhd, 16, 24, total), copy(hdlr), minfB);
-    const trakB = box("trak", setDur(tkhd, 20, 28, mvDur), ...tc.filter(b => !["tkhd", "mdia", "edts"].includes(b.t)).map(copy), mdiaB);
-    return box("moov", setDur(mvhd, 16, 24, mvDur), ...mc.filter(b => !["mvhd", "trak", "mvex", "udta"].includes(b.t)).map(copy), trakB);
+  const setDur = (b, o0, o1, dur) => { const c = copy(b), d = new DataView(c.buffer), h = b.p - b.o; if (ver(b)) d.setBigUint64(h + o1, BigInt(dur)); else d.setUint32(h + o0, dur); return c; };
+  const trakBox = (T, chunkOff) => {
+    const S = T.samples, stts = []; for (const x of S) { const l = stts[stts.length - 1]; if (l && l[1] === x.d) l[0]++; else stts.push([1, x.d]); }
+    const syncs = S.map((x, i) => x.sync ? i + 1 : 0).filter(Boolean);
+    const stbl = box("stbl", copy(T.stsd), full("stts", 0, 0, u32(stts.length), ...stts.flatMap(([n, d]) => [u32(n), u32(d)])),
+      S.some(x => x.c) ? full("ctts", 0, 0, u32(S.length), ...S.flatMap(x => [u32(1), u32(x.c)])) : new Uint8Array(0),
+      syncs.length && syncs.length < S.length ? full("stss", 0, 0, u32(syncs.length), ...syncs.map(u32)) : new Uint8Array(0),
+      full("stsc", 0, 0, u32(1), u32(1), u32(S.length), u32(1)), full("stsz", 0, 0, u32(0), u32(S.length), ...S.map(x => u32(x.s))), full("stco", 0, 0, u32(1), u32(chunkOff)));
+    const minf = box("minf", ...T.ic.filter(b => b.t !== "stbl").map(copy), stbl), mdia = box("mdia", setDur(T.mdhd, 16, 24, T.total), copy(T.hdlr), minf);
+    return box("trak", setDur(T.tkhd, 20, 28, T.mvDur), ...T.tc.filter(b => !["tkhd", "mdia", "edts"].includes(b.t)).map(copy), mdia);
   };
-  const ft = copy(ftyp), dataLen = samples.reduce((a, x) => a + x.s, 0);
-  let mv = build(0); mv = build(ft.length + mv.length + 8);
-  if (ft.length + mv.length + 8 + dataLen > 0xffffffff) return buf;
+  const mvDur = Math.max(...live.map(T => T.mvDur));
+  const build = offs => box("moov", setDur(mvhd, 16, 24, mvDur), ...mc.filter(b => !["mvhd", "trak", "mvex", "udta"].includes(b.t)).map(copy), ...live.map((T, i) => trakBox(T, offs[i])));
+  const ft = copy(ftyp), dataLen = live.reduce((a, T) => a + T.bytes, 0);
+  let mv = build(live.map(() => 0)); const startData = ft.length + mv.length + 8;
+  const offs = []; let acc = startData; live.forEach(T => { offs.push(acc); acc += T.bytes; });
+  mv = build(offs);
+  if (startData + dataLen > 0xffffffff) return buf;
   const mdat = new Uint8Array(8 + dataLen); new DataView(mdat.buffer).setUint32(0, 8 + dataLen); mdat.set(new TextEncoder().encode("mdat"), 4);
-  let p = 8; for (const x of samples) { mdat.set(u8.subarray(x.off, x.off + x.s), p); p += x.s }
+  let p = 8; live.forEach(T => { for (const x of T.samples) { mdat.set(u8.subarray(x.off, x.off + x.s), p); p += x.s; } });
   return cat([ft, mv, mdat]).buffer;
+}
+
+// ---------- ✨ AI polish: clean a voice, or re-sing it in a studio voice (done on the server) ----------
+function monoWav(pcm16, sr) {
+  const n = pcm16.length, ab = new ArrayBuffer(44 + n * 2), v = new DataView(ab), ws = (o, x) => { for (let i = 0; i < x.length; i++) v.setUint8(o + i, x.charCodeAt(i)); };
+  ws(0, "RIFF"); v.setUint32(4, 36 + n * 2, true); ws(8, "WAVE"); ws(12, "fmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, sr, true); v.setUint32(28, sr * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); ws(36, "data"); v.setUint32(40, n * 2, true);
+  new Int16Array(ab, 44).set(pcm16); return new Blob([ab], { type: "audio/wav" });
+}
+async function openPolish(t) {
+  const info = await srvInfo(true);
+  if (!info || !info.polish) { toast("AI polish isn't switched on yet."); return; }
+  const vs = info.voices || [], m = document.createElement("div"); m.className = "modal";
+  const pref = vs.filter(v => !v.part || v.part === t.part), rest = vs.filter(v => v.part && v.part !== t.part);
+  m.innerHTML = `<div class="modalbox"><div class="row" style="justify-content:space-between"><h2 style="margin:0">✨ AI polish</h2><button class="tog" id="apX" aria-label="Close">✕</button></div>
+   <p class="mute" style="margin:6px 0 12px">“${esc(t.name)}” keeps its notes, timing and words. You get a new voice next to the original, so you can compare and keep the one you like.</p>
+   <button class="btn full" id="apClean">🧽 Clean my voice<br><span class="mute" style="font-weight:400;font-size:13px">Removes room noise and hiss. Still your voice.</span></button>
+   ${vs.length ? `<label class="f">🎤 Re-sing in a studio voice</label><div class="chips" id="apVoices">${[...pref, ...rest].map(v => `<button class="chip ${esc(v.part || "")}" data-av="${esc(v.id)}">${esc(v.name)}</button>`).join("")}</div>` : ""}
+   <p class="mute" id="apMsg" style="margin:12px 0 0;font-size:13px">Works best on a clean recording (earphones, quiet room). Fast runs may come out a little smeared.</p></div>`;
+  document.body.appendChild(m);
+  const close = () => m.remove(); $("apX").onclick = close; m.onclick = e => { if (e.target === m) close(); };
+  const go = async (mode, voice, label) => {
+    m.querySelectorAll("button").forEach(b => b.disabled = true);
+    try { await polishTrack(t, mode, voice, label, x => { $("apMsg").textContent = x; }); close(); renderRecord(); }
+    catch (e) { $("apMsg").textContent = e.message || "AI polish didn't work this time."; m.querySelectorAll("button").forEach(b => b.disabled = false); }
+  };
+  $("apClean").onclick = () => go("clean", "", "clean");
+  if ($("apVoices")) $("apVoices").onclick = e => { const b = e.target.closest("[data-av]"); if (b) go("voice", b.dataset.av, b.textContent.trim()); };
+}
+async function polishTrack(t, mode, voice, label, say) {
+  const pcm = new Int16Array(t.pcm), step = t.sr * 270, ctx = ac(), outs = [];
+  for (let i = 0, k = 1, n = Math.ceil(pcm.length / step); i < pcm.length; i += step, k++) {
+    say(n > 1 ? `Working on part ${k} of ${n}… about a minute each.` : "Working on it… this can take a minute.");
+    const r = await fetch(`${CHOIR_API}/polish?mode=${mode}&voice=${encodeURIComponent(voice)}`, { method: "POST", headers: { "Content-Type": "audio/wav", ...(LS.get("tok", "") ? { Authorization: "Bearer " + LS.get("tok", "") } : {}), ...(LS.get("edpin", "") ? { "X-Pin": LS.get("edpin", "") } : {}) }, body: monoWav(pcm.subarray(i, Math.min(pcm.length, i + step)), t.sr) });
+    if (!r.ok) { const d = await r.json().catch(() => ({})); throw new Error(d.error || "AI polish didn't work this time."); }
+    const buf = await ctx.decodeAudioData(await r.arrayBuffer());
+    outs.push(buf.getChannelData(0).slice(0, Math.round(Math.min(step, pcm.length - i) * buf.sampleRate / t.sr) + Math.round(.05 * buf.sampleRate)));
+  }
+  const len = outs.reduce((a, x) => a + x.length, 0), out = new Int16Array(len); let o = 0;
+  outs.forEach(c => { for (let j = 0; j < c.length; j++) out[o++] = Math.max(-1, Math.min(1, c[j])) * 32767; });
+  const nt = { ...t, id: t.songId + ":" + Date.now().toString(36), name: `${t.name} ✨${mode === "clean" ? " clean" : " " + label}`, pcm: out.buffer, sr: ctx.sampleRate, date: Date.now(), polished: mode, mute: false, solo: false, buf: null, url: null };
+  delete nt.buf; delete nt.url;
+  await trackSave(nt); TRACKS.push({ ...nt, buf: null });
+  t.mute = true; await trackSave(t);
+  toast("✨ Done. The new voice is on, the original is muted. Switch between them to compare.", 4500);
 }
 
 
 let vidCancel=false;
-function makeVideo(){return new Promise((res,rej)=>{const mime=vidType();if(!mime||!HTMLCanvasElement.prototype.captureStream)return rej(new Error("This browser can't make videos. Try Chrome, or share a still picture."));
+// ---------- 🎵 sound for animated videos ----------
+// Built-in music is made by the app itself (original, free to use anywhere). Or use music from the phone, or a voice-over.
+const TUNES=[["none","🔇 No sound"],["calm","🎹 Calm piano"],["pop","✨ Bright pop"],["gospel","⛪ Gospel organ"],["party","🎉 Celebration"]];
+let SOUND={kind:ls.get("vsound","none"),file:null,voice:null};
+async function makeTune(kind,secs,sr=44100){
+ const oc=new OfflineAudioContext(2,Math.ceil(sr*secs),sr),out=oc.createGain();out.gain.value=.8;
+ const cmp=oc.createDynamicsCompressor();cmp.threshold.value=-14;cmp.ratio.value=3;out.connect(cmp).connect(oc.destination);
+ const hz=m=>440*Math.pow(2,(m-69)/12),bpm={calm:72,pop:112,gospel:70,party:124}[kind]||90,beat=60/bpm;
+ const PROG={calm:[[60,64,67,71],[55,59,62,67],[57,60,64,69],[53,57,60,65]],pop:[[60,64,67],[55,59,62],[57,60,64],[53,57,60]],gospel:[[60,64,67,72],[53,57,60,65],[60,64,67,72],[55,59,62,65]],party:[[60,64,67],[65,69,72],[67,71,74],[60,64,67]]}[kind];
+ const note=(m,t,d,vol,type="triangle",pan=0)=>{const o=oc.createOscillator(),g=oc.createGain(),p=oc.createStereoPanner();o.type=type;o.frequency.value=hz(m);p.pan.value=pan;
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.012);g.gain.exponentialRampToValueAtTime(vol*.35,t+Math.min(d,.5));g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(p).connect(out);o.start(t);o.stop(t+d+.05)};
+ const pad=(m,t,d,vol)=>{[0,12].forEach((oct,i)=>[-4,4].forEach(det=>{const o=oc.createOscillator(),g=oc.createGain();o.type=i?"sine":"triangle";o.frequency.value=hz(m+oct);o.detune.value=det;
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.25);g.gain.setValueAtTime(vol,t+d-.3);g.gain.linearRampToValueAtTime(0,t+d);o.connect(g).connect(out);o.start(t);o.stop(t+d+.05)}))};
+ const hit=(t,f,d,vol,hp)=>{const n=Math.ceil(sr*d),b=oc.createBuffer(1,n,sr),c=b.getChannelData(0);for(let i=0;i<n;i++)c[i]=(Math.random()*2-1)*Math.pow(1-i/n,f);
+  const s=oc.createBufferSource(),g=oc.createGain(),fl=oc.createBiquadFilter();fl.type=hp?"highpass":"lowpass";fl.frequency.value=hp?7000:140;s.buffer=b;g.gain.value=vol;s.connect(fl).connect(g).connect(out);s.start(t)};
+ const kick=(t,vol)=>{const o=oc.createOscillator(),g=oc.createGain();o.frequency.setValueAtTime(120,t);o.frequency.exponentialRampToValueAtTime(42,t+.18);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+.3);o.connect(g).connect(out);o.start(t);o.stop(t+.32)};
+ for(let bar=0,t=0;t<secs;bar++,t+=beat*4){const ch=PROG[bar%4];
+  if(kind==="calm"){ch.forEach((m,i)=>{note(m,t+i*beat*.5,beat*3,.16,"triangle",i%2?.2:-.2);note(m+12,t+beat*2+i*beat*.5,beat*2,.09,"sine")});note(ch[0]-24,t,beat*4,.2,"sine")}
+  if(kind==="gospel"){pad(ch[0],t,beat*4,.05);pad(ch[2],t,beat*4,.04);note(ch[0]-24,t,beat*2,.22,"sine");note(ch[0]-12,t+beat*2,beat*2,.16,"sine");[1,3].forEach(k=>note(ch[1]+12,t+beat*k,beat*.6,.07,"triangle",.3))}
+  if(kind==="pop"){for(let k=0;k<8;k++){const m=ch[k%ch.length]+12;note(m,t+k*beat/2,beat*.45,.1,"square",k%2?.25:-.25)}note(ch[0]-24,t,beat*1.8,.25,"triangle");note(ch[0]-24,t+beat*2,beat*1.8,.25,"triangle");[0,2].forEach(k=>kick(t+k*beat,.6));[1,3].forEach(k=>hit(t+k*beat,3,.18,.35,false));for(let k=0;k<8;k++)hit(t+k*beat/2,8,.05,.12,true)}
+  if(kind==="party"){[.5,1.5,2,2.5,3.5].forEach(k=>ch.forEach((m,i)=>note(m+12,t+k*beat+i*.012,beat*.4,.07,"sawtooth",i?.3:-.3)));[0,1.5,2,3].forEach(k=>note(ch[0]-24,t+k*beat,beat*.6,.22,"triangle"));[0,1,2,3].forEach(k=>kick(t+k*beat,.45));for(let k=0;k<16;k++)hit(t+k*beat/4,10,.04,k%2?.06:.12,true)}
+ }
+ return oc.startRendering();
+}
+// trim to the video length, fade in and out
+function fitSound(ctx,src,len){const sr=src.sampleRate,n=Math.ceil(len*sr),b=ctx.createBuffer(2,n,sr),fi=Math.round(.05*sr),fo=Math.round(Math.min(2.5,len/4)*sr);let pk=0;
+ for(let ch=0;ch<2;ch++){const d=b.getChannelData(ch),s0=src.getChannelData(Math.min(ch,src.numberOfChannels-1));for(let i=0;i<n;i++){let v=i<s0.length?s0[i]:0;if(i<fi)v*=i/fi;if(i>n-fo)v*=Math.max(0,(n-i)/fo);d[i]=v;if(Math.abs(v)>pk)pk=Math.abs(v)}}
+ if(pk>0){const k=Math.min(4,.89/pk);for(let ch=0;ch<2;ch++){const d=b.getChannelData(ch);for(let i=0;i<n;i++)d[i]*=k}}return b} // even, full level
+function pickSound(){return new Promise((ok,no)=>{
+ const len=Math.min(55,(animTotal()+2)/(st.speed||1));
+ const draw=()=>{sheet(`<h2>Sound for your video</h2>
+  <div class="chips" style="flex-wrap:wrap;padding:0">${TUNES.map(([k,l])=>`<button class="chip ${SOUND.kind===k?"on":""}" data-snd="${k}">${l}</button>`).join("")}
+  <button class="chip ${SOUND.kind==="file"?"on":""}" data-snd="file">📁 Music from my phone${SOUND.file?" ✓":""}</button><button class="chip ${SOUND.kind==="voice"?"on":""}" data-snd="voice">🎙 My voice${SOUND.voice?" ✓":""}</button></div>
+  <p class="note" id="sndTxt" style="margin:10px 0">${SOUND.kind==="file"?"Use music you have the right to share.":SOUND.kind==="voice"?"Record up to "+Math.ceil(len)+" seconds. Speak while you watch your design.":SOUND.kind==="none"?"Your video will be silent.":"Original music made by Creativfy, free to use anywhere."}</p>
+  ${SOUND.kind==="voice"?`<button class="btn full" id="recVo">${SOUND.voice?"🎙 Record again":"🎙 Start recording"}</button>`:""}
+  <div style="display:flex;gap:8px;margin-top:10px">${SOUND.kind!=="none"?`<button class="btn" id="sndHear" style="flex:1">▶ Listen</button>`:""}<button class="btn" id="sndGo" style="flex:2;background:var(--ink);color:#fff">Make my video</button></div>
+  <input type="file" id="sndFile" accept="audio/*" hidden>`);
+  $("sheetBox").querySelectorAll("[data-snd]").forEach(b=>b.onclick=()=>{const k=b.dataset.snd;SOUND.kind=k;if(k!=="file"&&k!=="voice")ls.set("vsound",k);if(k==="file"&&!SOUND.file){$("sndFile").click()}draw()});
+  $("sndFile").onchange=e=>{const f=e.target.files[0];if(f){SOUND.file=f;SOUND.kind="file"}draw()};
+  if($("recVo"))$("recVo").onclick=()=>recordVoice(len,draw);
+  if($("sndHear"))$("sndHear").onclick=async()=>{const b=await soundBuffer(Math.min(len,12));if(!b)return;const a=new(window.AudioContext||window.webkitAudioContext)(),s=a.createBufferSource();s.buffer=fitSound(a,b,Math.min(len,12));s.connect(a.destination);s.start();setTimeout(()=>a.close(),Math.min(len,12)*1000+300)};
+  $("sndGo").onclick=async()=>{$("sndGo").disabled=true;$("sndGo").textContent="Preparing the sound…";try{ok(await soundBuffer(len))}catch(e){toast("Couldn't use that sound. Making the video without it.");ok(null)}};
+ };
+ draw();
+})}
+async function soundBuffer(len){
+ if(SOUND.kind==="none")return null;
+ if(SOUND.kind==="file"||SOUND.kind==="voice"){const f=SOUND.kind==="file"?SOUND.file:SOUND.voice;if(!f)return null;const a=new(window.AudioContext||window.webkitAudioContext)();try{return await a.decodeAudioData(await f.arrayBuffer())}finally{a.close()}}
+ return makeTune(SOUND.kind,len+.5);
+}
+async function recordVoice(len,done){
+ let stream;try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}})}catch(e){toast("Please allow the microphone");return}
+ const mime=["audio/mp4","audio/webm;codecs=opus","audio/webm"].find(m=>MediaRecorder.isTypeSupported(m))||"",r=new MediaRecorder(stream,mime?{mimeType:mime}:{}),ch=[];
+ r.ondataavailable=e=>e.data.size&&ch.push(e.data);
+ r.onstop=()=>{stream.getTracks().forEach(t=>t.stop());SOUND.voice=new Blob(ch,{type:r.mimeType});SOUND.kind="voice";done()};
+ sheet(`<h2>🎙 Recording…</h2><p class="note">Speak now. It stops by itself after ${Math.ceil(len)} seconds.</p><div class="vidbar"><i id="vobar"></i></div><button class="btn full" id="voStop" style="margin-top:12px">■ Stop</button>`);
+ $("voStop").onclick=()=>r.state!=="inactive"&&r.stop();r.start(250);const t0=performance.now();
+ const tick=()=>{const t=(performance.now()-t0)/1000,b=$("vobar");if(b)b.style.width=Math.min(100,t/len*100)+"%";if(r.state==="inactive")return;if(t>=len)return r.stop();requestAnimationFrame(tick)};requestAnimationFrame(tick);
+}
+function makeVideo(snd){return new Promise((res,rej)=>{const mime=vidType(!!snd);if(!mime||!HTMLCanvasElement.prototype.captureStream)return rej(new Error("This browser can't make videos. Try Chrome, or share a still picture."));
  const[W,H]=SIZE[st.size],k=Math.min(1,720/W),c=document.createElement("canvas");c.width=Math.round(W*k/2)*2;c.height=Math.round(H*k/2)*2;const x=c.getContext("2d");
- let speed=st.speed||1,len=(animTotal()+2)/speed;if(len>55){speed*=len/55;len=55}const stream=c.captureStream(30),rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:6e6}),chunks=[];
+ let speed=st.speed||1,len=(animTotal()+2)/speed;if(len>55){speed*=len/55;len=55}const stream=c.captureStream(30);let actx=null,asrc=null;
+ if(snd){try{actx=new(window.AudioContext||window.webkitAudioContext)();const dest=actx.createMediaStreamDestination();asrc=actx.createBufferSource();asrc.buffer=fitSound(actx,snd,len);asrc.connect(dest);dest.stream.getAudioTracks().forEach(tr=>stream.addTrack(tr))}catch(e){actx=null;asrc=null}}
+ const rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:6e6,audioBitsPerSecond:192000}),chunks=[];
  rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
- rec.onstop=()=>{stream.getTracks().forEach(t=>t.stop());if(vidCancel)return rej(new Error("cancelled"));res(new Blob(chunks,{type:mime.split(";")[0]}))};
+ rec.onstop=()=>{stream.getTracks().forEach(t=>t.stop());if(actx)actx.close();if(vidCancel)return rej(new Error("cancelled"));res(new Blob(chunks,{type:mime.split(";")[0]}))};
  const frame=t=>{x.setTransform(k,0,0,k,0,0);draw(x,W,H,st,{t:t*speed})};frame(0);
  vidCancel=false;sheet(`<div class="vidbox"><h2>Making your video…</h2><div class="vidbar"><i id="vbar"></i></div><p class="note" id="vtxt">Keep this screen open. It takes about ${Math.ceil(len)} seconds.</p><button class="btn full" id="vstop">Cancel</button></div>`);
  $("vstop").onclick=()=>{vidCancel=true;rec.state!=="inactive"&&rec.stop();$("sheet").hidden=true};
- rec.start(250);const t0=performance.now();
+ rec.start(250);if(asrc){actx.resume();asrc.start()}const t0=performance.now();
  const step=now=>{if(vidCancel)return;const t=(now-t0)/1000;frame(Math.min(t,len));const b=$("vbar");if(b)b.style.width=Math.min(100,t/len*100)+"%";if(t<len)requestAnimationFrame(step);else setTimeout(()=>rec.state!=="inactive"&&rec.stop(),150)};
  requestAnimationFrame(step)})}
-async function videoFile(){let b=await makeVideo();$("sheet").hidden=true;
+async function videoFile(){const snd=await pickSound();let b=await makeVideo(snd);$("sheet").hidden=true;
  if(b.type.includes("mp4")){try{b=new Blob([defragMp4(await b.arrayBuffer())],{type:"video/mp4"})}catch(e){}}const ext=b.type.includes("mp4")?"mp4":"webm";return new File([b],fileName().replace(/\.png$/,"."+ext),{type:b.type})}
 async function shareVideo(){try{const f=await videoFile();
   if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:st.title||"Creativfy"})}catch(e){if(e.name!=="AbortError")saveFile(f)}}else saveFile(f);
@@ -1286,6 +1388,102 @@ function iView(x){sheet(`<button class="btn" data-iback>← Back</button>
    else{$("photo").onchange({target:{files:[f],value:""}});toast("Photo added to your design")}}
   catch(err){b.disabled=false;b.textContent=old;toast("Could not get that photo. Try again.")}}}
 $("inspoBtn").onclick=inspoOpen;
+// ---------- 👥 creatives near you: photographers, designers and more ----------
+let CR={city:ls.get("crCity",""),skill:"",skills:[]};
+const crUrl=u=>API+u;
+const waNum=(n,country)=>{let d=String(n||"").replace(/\D/g,"");if(d.startsWith("0")&&/nigeria/i.test(country||"Nigeria"))d="234"+d.slice(1);return d};
+function crClose(){$("sheetBox").querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>$("sheet").hidden=true)}
+function creativesOpen(){
+ sheet(`<h2>Creatives near you</h2><p class="note" style="margin:0 0 8px">Photographers, designers, makeup artists and more. See their work and chat with them on WhatsApp.</p>
+  <div class="isearch"><input id="crCity" type="search" placeholder="Your city, e.g. Uyo, Lagos, Abuja" value="${esc(CR.city)}" maxlength="40" enterkeyhint="search"><button class="btn dark" id="crGo">Find</button></div>
+  <div class="ichips" id="crSkills"></div><div class="iscroll" id="crList"><p class="note">Loading…</p></div>
+  <button class="btn full" id="crMine" style="margin-top:8px">⭐ I'm a creative: list my work</button>
+  ${admin?`<button class="btn full" id="crAdm" style="margin-top:8px">🛡 Creatives to approve</button>`:""}
+  <button class="btn full" style="margin-top:8px" data-close>Close</button>`);
+ $("sheetBox").classList.add("tall");crClose();
+ const go=()=>{CR.city=$("crCity").value.trim();ls.set("crCity",CR.city);crLoad()};
+ $("crGo").onclick=go;$("crCity").onkeydown=e=>{if(e.key==="Enter")go()};
+ $("crMine").onclick=crMineOpen;if($("crAdm"))$("crAdm").onclick=()=>crAdminOpen("pending");
+ crLoad();
+}
+async function crLoad(){const box=$("crList");if(!box)return;box.innerHTML='<p class="note">Loading…</p>';
+ try{const d=await getJSON(`/creatives?city=${encodeURIComponent(CR.city)}&skill=${encodeURIComponent(CR.skill)}`);CR.skills=d.skills||[];
+  $("crSkills").innerHTML=[["","All"],...CR.skills.map(k=>[k,k])].map(([k,l])=>`<button class="chip ${CR.skill===k?"on":""}" data-sk="${esc(k)}">${esc(l)}</button>`).join("");
+  $("crSkills").querySelectorAll("[data-sk]").forEach(b=>b.onclick=()=>{CR.skill=b.dataset.sk;crLoad()});
+  const L=d.creatives||[];
+  box.innerHTML=L.length?`<div class="crgrid">${L.map(c=>`<button class="crcard" data-cr="${esc(c.id)}"><div class="crimg">${c.media[0]?`<img src="${crUrl(c.media[0].url)}" loading="lazy" alt="">`:`<span>${esc((c.name||"?")[0])}</span>`}${c.featured?'<i class="crstar">⭐ Featured</i>':""}</div><b>${esc(c.name)}</b><small>${esc(c.skill)} · ${esc(c.city)}</small></button>`).join("")}</div>`
+   :`<p class="note" style="padding:10px 0">No creatives listed${CR.city?" in "+esc(CR.city):""}${CR.skill?" for "+esc(CR.skill):""} yet. Are you one? Tap the button below and list your work.</p>`;
+  box.querySelectorAll("[data-cr]").forEach(b=>b.onclick=()=>crView(b.dataset.cr));
+ }catch(e){box.innerHTML='<p class="note">Couldn\'t load the creatives. Check your internet and try again.</p>'}}
+async function crView(id){
+ let c;try{c=(await getJSON("/creatives/"+encodeURIComponent(id))).creative}catch(e){return toast(e.message||"Couldn't open this profile")}
+ const wa=waNum(c.whatsapp,c.country),host=l=>{try{return new URL(l).hostname.replace(/^www\./,"")}catch(e){return "link"}};
+ sheet(`<button class="linkb" id="crBack">‹ All creatives</button><h2 style="margin-top:6px">${esc(c.name)}${c.featured?" ⭐":""}</h2>
+  <p class="note" style="margin:0 0 8px">${esc(c.skill)} · ${esc(c.city)}${c.country?", "+esc(c.country):""}</p>${c.bio?`<p style="margin:0 0 10px;white-space:pre-line">${esc(c.bio)}</p>`:""}
+  <a class="btn pri full crwa" href="https://wa.me/${wa}?text=${encodeURIComponent("Hello "+c.name+", I found you on Creativfy.")}" target="_blank" rel="noopener">💬 Chat on WhatsApp</a>
+  <div class="crlinks">${c.instagram?`<a class="btn" href="https://instagram.com/${encodeURIComponent(c.instagram)}" target="_blank" rel="noopener">📷 @${esc(c.instagram)}</a>`:""}${(c.links||[]).map(l=>`<a class="btn" href="${esc(l)}" target="_blank" rel="noopener">▶ ${esc(host(l))}</a>`).join("")}</div>
+  <div class="crgal">${(c.media||[]).map(m=>m.kind==="video"?`<video src="${crUrl(m.url)}" controls playsinline preload="metadata"></video>`:`<img src="${crUrl(m.url)}" loading="lazy" alt="Work by ${esc(c.name)}" data-big="${crUrl(m.url)}">`).join("")}</div>
+  <p class="note">Agree on the price and details before any work, and meet in safe places. Creativfy lists creatives but isn't part of your deal.</p>
+  <button class="btn full" data-close>Close</button>`);
+ $("sheetBox").classList.add("tall");$("sheetBox").scrollTop=0;crClose();$("crBack").onclick=creativesOpen;
+ $("sheetBox").querySelectorAll("[data-big]").forEach(im=>im.onclick=()=>window.open(im.dataset.big,"_blank"));
+}
+const crJpeg=f=>new Promise((ok,no)=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const k=Math.min(1,1600/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?ok(b):no(new Error("photo")),"image/jpeg",.82)};im.onerror=()=>{URL.revokeObjectURL(u);no(new Error("That photo can't be opened."))};im.src=u});
+const vidLen=f=>new Promise(ok=>{const v=document.createElement("video"),u=URL.createObjectURL(f);v.preload="metadata";v.onloadedmetadata=()=>{URL.revokeObjectURL(u);ok(v.duration)};v.onerror=()=>{URL.revokeObjectURL(u);ok(0)};v.src=u});
+async function crUpload(kind,blob,type){const r=await fetch(API+"/creative/media?kind="+kind,{method:"POST",headers:{"Content-Type":type,...authH()},body:blob});const d=await r.json().catch(()=>({error:"Upload failed"}));if(!r.ok)throw new Error(d.error||"Upload failed");return d.media}
+async function crMineOpen(){
+ if(!user){toast("Log in or create your account first, then tap “List my work” again.",4000);proSheet();return}
+ let d;try{d=await getJSON("/creative/mine")}catch(e){return toast(e.message||"Couldn't open your profile")}
+ const c=d.creative||{},lim=d.limits||{photo:12,video:2},M=c.media||[],ph=M.filter(m=>m.kind==="photo"),vd=M.filter(m=>m.kind==="video");
+ const stat=!c.id?`<p class="crst">Fill this in and save. Your profile appears after Creativfy approves it.</p>`:c.status==="pending"?`<p class="crst wait">⏳ Waiting for approval. We'll check it soon.</p>`:c.status==="live"?`<p class="crst live">✅ Your profile is live${c.featured?` and ⭐ Featured${c.featuredUntil>Date.now()?" until "+new Date(c.featuredUntil).toLocaleDateString("en-GB",{day:"numeric",month:"short"}):""}`:""}.</p>`:c.status==="rejected"?`<p class="crst no">❌ Not approved: ${esc(c.note||"")}. Fix it and save to send it again.</p>`:`<p class="crst no">Your profile is hidden. Contact Creativfy.</p>`;
+ sheet(`<button class="linkb" id="crBack">‹ All creatives</button><h2 style="margin-top:6px">My creative profile</h2>${stat}
+  <div class="auth"><input id="cfN" maxlength="50" placeholder="Your name or business name" value="${esc(c.name||"")}">
+  <select id="cfS">${(d.skills||[]).map(k=>`<option ${c.skill===k?"selected":""}>${esc(k)}</option>`).join("")}</select>
+  <input id="cfC" maxlength="40" placeholder="City, e.g. Uyo" value="${esc(c.city||"")}"><input id="cfK" maxlength="40" placeholder="Country" value="${esc(c.country||"Nigeria")}">
+  <input id="cfW" type="tel" inputmode="tel" placeholder="WhatsApp number" value="${esc(c.whatsapp||"")}"><input id="cfI" maxlength="40" placeholder="Instagram name (optional)" value="${esc(c.instagram||"")}">
+  <textarea id="cfB" rows="4" maxlength="600" placeholder="About your work: what you do, your style, where you work">${esc(c.bio||"")}</textarea>
+  <textarea id="cfL" rows="2" placeholder="Links to longer videos or your page (YouTube, TikTok, Instagram…), one per line">${esc((c.links||[]).join("\n"))}</textarea>
+  <button class="btn pri full" id="cfSave">${c.id?"Save changes":"Save and send for approval"}</button></div>
+  ${c.id?`<h3 style="margin:16px 0 6px">My work</h3><p class="note" style="margin:0 0 8px">Up to ${lim.photo} photos and ${lim.video} short videos (a minute, 25 MB each).</p>
+   <div class="crgal mine">${M.map(m=>`<div class="crm">${m.kind==="video"?`<video src="${crUrl(m.url)}" muted playsinline preload="metadata"></video>`:`<img src="${crUrl(m.url)}" alt="">`}<button data-del="${esc(m.id)}" aria-label="Delete">✕</button></div>`).join("")}</div>
+   <input type="file" id="cfPh" accept="image/*" multiple hidden><input type="file" id="cfVd" accept="video/mp4,video/quicktime,video/webm" hidden>
+   <div style="display:flex;gap:8px;margin-top:8px"><button class="btn" id="cfAddP" style="flex:1" ${ph.length>=lim.photo?"disabled":""}>+ Photos</button><button class="btn" id="cfAddV" style="flex:1" ${vd.length>=lim.video?"disabled":""}>+ Video</button></div>
+   <p class="note" id="cfMsg"></p>
+   ${c.status==="live"&&!c.pick?`<button class="btn dark full" id="cfFeat" style="margin-top:6px">⭐ ${c.featured?"Stay Featured: add a month":"Get Featured: top of your city"} · ${naira(d.price||3000)}/month</button>`:""}
+   <button class="btn full" id="cfDel" style="margin-top:14px;color:#b3261e">Delete my profile</button>`:""}
+  <button class="btn full" style="margin-top:8px" data-close>Close</button>`);
+ $("sheetBox").classList.add("tall");crClose();$("crBack").onclick=creativesOpen;
+ $("cfSave").onclick=async e=>{const b=e.target;b.disabled=true;try{await post("/creative/mine",{name:$("cfN").value,skill:$("cfS").value,city:$("cfC").value,country:$("cfK").value,whatsapp:$("cfW").value,instagram:$("cfI").value,bio:$("cfB").value,links:$("cfL").value.split(/\s+/).filter(Boolean)});toast(c.id?"Saved":"Saved. Now add photos of your work.",3000);crMineOpen()}catch(err){toast(err.message);b.disabled=false}};
+ if(!c.id)return;
+ const msg=t=>{if($("cfMsg"))$("cfMsg").textContent=t};
+ $("cfAddP").onclick=()=>$("cfPh").click();$("cfAddV").onclick=()=>$("cfVd").click();
+ $("cfPh").onchange=async e=>{const fs=[...e.target.files].slice(0,lim.photo-ph.length);e.target.value="";for(let i=0;i<fs.length;i++){msg(`Uploading photo ${i+1} of ${fs.length}…`);try{await crUpload("photo",await crJpeg(fs[i]),"image/jpeg")}catch(err){toast(err.message);break}}crMineOpen()};
+ $("cfVd").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;const len=await vidLen(f);
+  if(f.size>25e6)return toast("That video is too big. Use one under 25 MB (about a minute). Longer videos: add a YouTube or TikTok link.",5000);
+  if(len>62)return toast("Videos can be up to a minute. Trim it on your phone first, or add a YouTube or TikTok link.",5000);
+  msg("Uploading your video… keep this screen open.");try{await crUpload("video",f,f.type||"video/mp4");toast("Video added")}catch(err){toast(err.message)}crMineOpen()};
+ $("sheetBox").querySelectorAll("[data-del]").forEach(b=>b.onclick=async()=>{if(!confirm("Delete this from your profile?"))return;try{const r=await fetch(API+"/creative/media/"+b.dataset.del,{method:"DELETE",headers:authH()});if(!r.ok)throw 0}catch(e){return toast("Couldn't delete. Try again.")}crMineOpen()});
+ if($("cfFeat"))$("cfFeat").onclick=()=>pay("feature");
+ $("cfDel").onclick=async()=>{if(!confirm("Delete your creative profile and all its photos and videos?"))return;try{await fetch(API+"/creative/mine",{method:"DELETE",headers:authH()});toast("Your profile was deleted");creativesOpen()}catch(e){toast("Couldn't delete. Try again.")}};
+}
+async function crAdminOpen(status){
+ let d;try{d=await post("/admin/creatives",{pin:adminPin,status})}catch(e){return toast(e.message)}
+ const n=k=>(d.counts&&d.counts[k])||0;
+ sheet(`<button class="linkb" id="crBack">‹ All creatives</button><h2 style="margin-top:6px">🛡 Creatives</h2>
+  <div class="ichips">${[["pending","Waiting"],["live","Live"],["rejected","Not approved"],["hidden","Hidden"]].map(([k,l])=>`<button class="chip ${status===k?"on":""}" data-st="${k}">${l} (${n(k)})</button>`).join("")}</div>
+  ${(d.creatives||[]).map(c=>`<div class="cradm"><b>${esc(c.name)}${c.featured?" ⭐":""}</b><small>${esc(c.skill)} · ${esc(c.city)}, ${esc(c.country)} · ${esc(c.phone)} · WhatsApp ${esc(c.whatsapp)}</small>${c.bio?`<p>${esc(c.bio)}</p>`:""}
+   <div class="crgal mine">${(c.media||[]).slice(0,6).map(m=>m.kind==="video"?`<video src="${crUrl(m.url)}" muted playsinline preload="metadata" controls></video>`:`<img src="${crUrl(m.url)}" alt="">`).join("")}</div>
+   <div class="cracts">${status!=="live"?`<button class="btn pri" data-act="approve" data-id="${esc(c.id)}">✓ Approve</button>`:""}${status!=="rejected"?`<button class="btn" data-act="reject" data-id="${esc(c.id)}">✕ Reject</button>`:""}
+   ${status==="live"?`<button class="btn" data-act="${c.pick?"unfeature":"feature"}" data-id="${esc(c.id)}">${c.pick?"Remove ⭐":"⭐ Feature"}</button><button class="btn" data-act="hide" data-id="${esc(c.id)}">Hide</button>`:""}<button class="btn" data-act="delete" data-id="${esc(c.id)}" style="color:#b3261e">Delete</button></div></div>`).join("")||`<p class="note">Nothing here.</p>`}
+  <button class="btn full" style="margin-top:8px" data-close>Close</button>`);
+ $("sheetBox").classList.add("tall");crClose();$("crBack").onclick=creativesOpen;
+ $("sheetBox").querySelectorAll("[data-st]").forEach(b=>b.onclick=()=>crAdminOpen(b.dataset.st));
+ $("sheetBox").querySelectorAll("[data-act]").forEach(b=>b.onclick=async()=>{const a=b.dataset.act;let note="";
+  if(a==="reject"){note=prompt("Reason (the creative will see it):","Please use photos of your own work.");if(note===null)return}
+  if(a==="delete"&&!confirm("Delete this creative and all their files?"))return;
+  try{await post("/admin/creative",{pin:adminPin,id:b.dataset.id,action:a,note});toast({approve:"Approved, now live",reject:"Rejected",hide:"Hidden",feature:"Featured ⭐",unfeature:"No longer featured",delete:"Deleted"}[a]);crAdminOpen(status)}catch(e){toast(e.message)}});
+}
+$("crBtn").onclick=creativesOpen;
 
 $("sheet").onclick=e=>{if(e.target.id==="sheet")$("sheet").hidden=true};
 $("savedBtn").onclick=()=>{const list=ls.get("saved",[]);sheet(`<h2>My designs</h2><p class="note" style="margin:0">${list.length?"Tap one to open it again.":"Designs you save appear here."}</p>
@@ -1372,7 +1570,7 @@ async function pay(plan){if(!payReady)return toast("Payments are not switched on
 async function checkReturn(){const q=new URLSearchParams(location.search),ref=q.get("reference")||q.get("trxref");if(!ref)return;
  history.replaceState(null,"",location.pathname);status("Confirming your payment…");
  for(let i=0;i<5;i++){try{const d=await getJSON("/pay/verify?ref="+encodeURIComponent(ref));if(d.paid){user=d.user;if(d.plan==="one"&&user.credits>0){try{const c=await post("/credit/use",{});user=c.user;credOn=true}catch(e){}}proUI();status("");
-   toast(d.plan==="one"?"Payment received! The mark is off this design.":"Welcome to Creativfy Pro! 👑",4500);return}}catch(e){}await new Promise(r=>setTimeout(r,2500))}
+   toast(d.plan==="feature"?"Payment received! You\u2019re Featured ⭐ for a month.":d.plan==="one"?"Payment received! The mark is off this design.":"Welcome to Creativfy Pro! 👑",4500);return}}catch(e){}await new Promise(r=>setTimeout(r,2500))}
  status("We couldn't confirm the payment yet. If you were charged, open ✨ Pro again in a minute.",true)}
 $("proBtn").onclick=()=>proSheet();
 
