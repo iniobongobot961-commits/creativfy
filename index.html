@@ -214,7 +214,7 @@ input[type=range]{width:100%;accent-color:var(--brand);height:32px}
 .stl{font-size:12px;color:#6b6385;margin:10px 0 4px}.stbars{display:flex;gap:6px;align-items:flex-end;height:110px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px}
 .stbars>div{flex:1;height:100%;min-height:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:2px}.stbars i{display:block;width:70%;min-height:2px;max-height:calc(100% - 28px);border-radius:4px 4px 0 0}.stbars small{font-size:10px;color:#3b3355}.stbars em{font-size:10px;color:#8a82a3;font-style:normal}
 .crwrap{display:flex;flex-direction:column;gap:6px}.crwrap .crcard{flex:1}
-.crwab{display:flex;align-items:center;justify-content:center;gap:6px;background:#25d366;color:#fff;text-decoration:none;font-weight:700;font-size:14px;border-radius:999px;padding:8px 10px}
+.crlinks .crwab{display:inline-flex;padding:8px 14px}.crwab{display:flex;align-items:center;justify-content:center;gap:6px;background:#25d366;color:#fff;text-decoration:none;font-weight:700;font-size:14px;border-radius:999px;padding:8px 10px}
 .crwabar{position:sticky;bottom:-1px;margin:10px -4px -4px;padding:10px 4px 12px;background:linear-gradient(transparent,var(--bg,#faf7f2) 30%)}
 .crwabig{display:flex;align-items:center;justify-content:center;gap:8px;background:#25d366;color:#fff;text-decoration:none;font-weight:800;font-size:16px;border-radius:14px;padding:14px;box-shadow:0 6px 18px rgba(37,211,102,.35)}
 .crcar{display:flex;gap:0;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 0 10px;margin:0 -16px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
@@ -1559,12 +1559,12 @@ async function crView(id){
   <div class="crhead">${c.avatar?`<img class="crav" src="${crUrl(c.avatar)}" alt="">`:`<span class="crav">${esc((c.name||"?")[0])}</span>`}<div><h2>${esc(c.name)}${c.featured?" ⭐":""}</h2><p class="note" style="margin:0">${esc(c.skill)} · ${esc(c.city)}${c.country?", "+esc(c.country):""}</p></div></div>
   ${c.bio?`<p class="crbio" style="margin:0 0 10px;white-space:pre-line">${esc(c.bio)}</p>`:""}
   ${c.yours?`<button class="btn dark full" id="crEdit">✏️ Edit my profile</button>`:""}
-  <div class="crlinks"><button class="btn" id="crShr">🔗 ${c.yours?"Share my profile":"Share"}</button>${c.instagram?`<a class="btn" href="https://instagram.com/${encodeURIComponent(c.instagram)}" target="_blank" rel="noopener">📷 @${esc(c.instagram)}</a>`:""}${(c.links||[]).map(l=>`<a class="btn" href="${esc(l)}" target="_blank" rel="noopener">▶ ${esc(host(l))}</a>`).join("")}</div>
+  <div class="crlinks">${wa&&!c.yours?`<a class="crwab" href="https://wa.me/${wa}?text=${encodeURIComponent("Hello "+c.name+", I found you on Creativfy.")}" target="_blank" rel="noopener">${WA_SVG} WhatsApp</a>`:""}<button class="btn" id="crShr">🔗 ${c.yours?"Share my profile":"Share"}</button>${c.instagram?`<a class="btn" href="https://instagram.com/${encodeURIComponent(c.instagram)}" target="_blank" rel="noopener">📷 @${esc(c.instagram)}</a>`:""}${(c.links||[]).map(l=>`<a class="btn" href="${esc(l)}" target="_blank" rel="noopener">▶ ${esc(host(l))}</a>`).join("")}</div>
   <div class="crposts">${(c.media||[]).map(m=>`<div class="crpost">${m.kind==="video"?`<video src="${crUrl(m.url)}" controls playsinline preload="metadata"></video>`:`<img src="${crUrl(m.url)}" loading="lazy" alt="Work by ${esc(c.name)}" data-big="${crUrl(m.url)}">`}${m.caption?`<p class="crcap">${esc(m.caption)}</p>`:""}${crBar(m)}</div>`).join("")||'<p class="note">No work posted yet.</p>'}</div>
   <p class="note">Agree on the price and details before any work, and meet in safe places. Creativfy lists creatives but isn't part of your deal.</p>
   ${c.yours?"":`<button class="linkb" id="crRepP" style="color:#b3261e">⚑ Report this profile</button>`}
   <button class="btn full" data-close>Close</button>
-  ${wa&&!c.yours?`<div class="crwabar"><a class="crwabig" href="https://wa.me/${wa}?text=${encodeURIComponent("Hello "+c.name+", I found you on Creativfy.")}" target="_blank" rel="noopener">${WA_SVG.replace(/16/g,"22")} Chat with ${esc(c.name.split(" ")[0])} on WhatsApp</a></div>`:""}`);
+`);
  $("sheetBox").classList.add("tall");applyTheme($("sheetBox"),c.theme);$("sheetBox").scrollTop=0;crClose();$("crBack").onclick=creativesOpen;if($("crEdit"))$("crEdit").onclick=crMineOpen;
  $("sheetBox").querySelectorAll("[data-big]").forEach(im=>im.onclick=()=>window.open(im.dataset.big,"_blank"));
  $("crShr").onclick=()=>crShare(c,c.yours);crWire($("sheetBox"));if($("crRepP"))$("crRepP").onclick=()=>crReport("creative",c.id);
