@@ -3,6 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script>/* phones in "Desktop site" mode: scale the app up so it still fills the screen */
+(function(){function fit(){var d=document.documentElement,sw=Math.min(screen.width,screen.height),touch=matchMedia("(pointer:coarse)").matches;
+ d.style.zoom="";if(touch&&sw&&sw<700&&innerWidth>sw*1.4){var z=Math.min(3,innerWidth/Math.min(560,innerWidth>innerHeight?screen.height||sw:sw));d.style.zoom=z.toFixed(3)}}
+ fit();addEventListener("resize",fit);addEventListener("orientationchange",function(){setTimeout(fit,300)})})();</script>
 <title>Creativfy by IniArt™</title>
 <meta name="description" content="Design beautiful short write-ups with templates and fonts, or just speak what you want, then share to WhatsApp Status, Instagram and more.">
 <meta name="theme-color" content="#1b1530">
@@ -241,6 +245,7 @@ input[type=range]{width:100%;accent-color:var(--brand);height:32px}
 .btn.off{opacity:.55}.shake{animation:shk .5s}@keyframes shk{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
 .crwho{background:none;border:0;color:var(--th-acc,#7c3aed);font:inherit;font-size:13px;font-weight:700;padding:0 12px 8px;text-align:left}
 .crwl{padding:0 12px 10px}.crwp{display:flex;align-items:center;gap:8px;padding:5px 0;font-size:14px}.crwp span{font-size:18px}.crwp small{margin-left:auto;color:#8a82a3}
+.pcred{font-size:11px;color:#8a82a3;text-decoration:none;margin-top:4px}.tpl{position:relative}.tphoto{position:absolute;top:6px;left:6px;font-style:normal;font-size:12px;background:rgba(255,255,255,.9);border-radius:999px;padding:1px 5px}
 </style>
 </head>
 <body>
@@ -258,7 +263,7 @@ input[type=range]{width:100%;accent-color:var(--brand);height:32px}
   </div>
  </header>
 
- <div class="stage"><div class="vwrap"><canvas id="view" aria-label="Your design preview"></canvas><button class="vclear" id="vClear" aria-label="Clear this design and start a new one">✕</button></div></div>
+ <div class="stage" style="flex-direction:column;align-items:center"><div class="vwrap"><canvas id="view" aria-label="Your design preview"></canvas><button class="vclear" id="vClear" aria-label="Clear this design and start a new one">✕</button></div><a class="pcred" id="pcred" target="_blank" rel="noopener" hidden></a></div>
 
  <div class="voice">
   <button class="mic" id="mic" aria-label="Speak your design"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
@@ -406,6 +411,16 @@ const BUILT=[
  T("sale","Big sale","Business",{bg:{type:"solid",c:["#d62828"]},deco:"burst",ac:"#ffd60a",tf:"Bebas Neue",bf:"Poppins",sf:"Poppins",tc:"#ffffff",bc:"#ffffff",sc:"#ffd60a",tup:1,bb:1},"Big sale!","20% off all items this week only. Come early, stock is limited.","Call 0800 000 0000"),
  T("announce","Announcement","Business",{bg:{type:"grad",c:["#0d47a1","#1e88e5"],a:150},deco:"corner",ac:"#ffca28",tf:"Poppins",bf:"Poppins",sf:"Poppins",tc:"#ffffff",bc:"#e3f2fd",sc:"#ffca28",tup:1},"Announcement","Our end-of-year thanksgiving service holds on Sunday, 27 December, by 9am. All are welcome!",""),
  T("notice","Notice","Business",{bg:{type:"solid",c:["#ffd400"]},deco:"stripes",ac:"#111111",tf:"Anton",bf:"Oswald",sf:"Oswald",tc:"#111111",bc:"#111111",sc:"#111111",tup:1},"Notice","The office will be closed on Friday. Normal work resumes on Monday.",""),
+ T("lp_walk","Walk with you","Love",{size:"story",tdy:.42,photoQ:"couple holding hands walking park",bg:{type:"grad",c:["#3b0d1f","#8a2846"],a:160},bgdim:.4,deco:"hearts",ac:"#ff8fab",tf:"Great Vibes",bf:"Lora",sf:"Dancing Script",tc:"#ffffff",bc:"#fff4f6",sc:"#ffd1dc"},"A walk with you","Every step is sweeter when your hand is in mine.",""),
+ T("lp_cozy","Cozy moments","Love",{size:"story",tdy:.42,photoQ:"couple cozy blanket home",bg:{type:"grad",c:["#3a2414","#7a4a2a"],a:160},bgdim:.4,deco:"hearts",ac:"#ffd6a5",tf:"Dancing Script",bf:"Lora",sf:"Satisfy",tc:"#ffffff",bc:"#fff4f6",sc:"#ffd6a5"},"Cozy with you","Home is wherever I am with you.",""),
+ T("lp_couch","Couch moments","Love",{size:"story",tdy:.42,photoQ:"couple relaxing couch living room",bg:{type:"grad",c:["#1f2a44","#3d5a80"],a:160},bgdim:.4,deco:"hearts",ac:"#ff8fab",tf:"Pacifico",bf:"Poppins",sf:"Dancing Script",tc:"#ffffff",bc:"#fff4f6",sc:"#ffd1dc"},"Just us","Lazy days, soft talks and your laughter. My favourite place.",""),
+ T("lp_sunset","Sunset love","Love",{size:"story",tdy:.42,photoQ:"couple sunset romantic silhouette",bg:{type:"grad",c:["#4a1c0b","#c2410c"],a:160},bgdim:.4,deco:"hearts",ac:"#fed7aa",tf:"Great Vibes",bf:"Cormorant Garamond",sf:"Satisfy",tc:"#ffffff",bc:"#fff4f6",sc:"#fed7aa"},"Forever starts now","With you, every sunset feels like a promise.",""),
+ T("lp_coffee","Coffee date","Love",{size:"story",tdy:.42,photoQ:"couple coffee date cafe",bg:{type:"grad",c:["#2b1d16","#6b4433"],a:160},bgdim:.4,deco:"hearts",ac:"#f5d0a9",tf:"Caveat",bf:"Poppins",sf:"Caveat",tc:"#ffffff",bc:"#fff4f6",sc:"#f5d0a9"},"Coffee & you","My favourite part of the day is sharing a cup with you.",""),
+ T("lp_laugh","You make me smile","Love",{size:"story",tdy:.42,photoQ:"couple laughing together happy",bg:{type:"grad",c:["#3b1d4a","#7b3f8c"],a:160},bgdim:.4,deco:"hearts",ac:"#ff8fab",tf:"Pacifico",bf:"Baloo 2",sf:"Dancing Script",tc:"#ffffff",bc:"#fff4f6",sc:"#ffd1dc"},"You make me smile","Even on my hardest days, you are my sunshine.",""),
+ T("lp_black","Black love","Love",{size:"story",tdy:.42,photoQ:"african couple love",bg:{type:"grad",c:["#1b120c","#4a2d1a"],a:160},bgdim:.4,deco:"hearts",ac:"#e9c46a",tf:"Playfair Display",bf:"Lora",sf:"Great Vibes",tc:"#f6e7c1",bc:"#fff8e6",sc:"#e9c46a"},"Black love","Strong, soft and beautiful. Our love is our crown.",""),
+ T("lp_anniv","Anniversary","Love",{size:"story",tdy:.42,photoQ:"couple anniversary celebration romantic dinner",bg:{type:"grad",c:["#2d0f1e","#6d1a36"],a:160},bgdim:.4,deco:"hearts",ac:"#ffd700",tf:"Great Vibes",bf:"Cormorant Garamond",sf:"Dancing Script",tc:"#ffe4ec",bc:"#fff4f6",sc:"#ffd700"},"Happy anniversary","Another year of loving you, and I would choose you all over again.",""),
+ T("lp_wed","Just married","Love",{size:"story",tdy:.42,photoQ:"wedding couple bride groom",bg:{type:"grad",c:["#3a3229","#7d6b57"],a:160},bgdim:.4,deco:"hearts",ac:"#f3e5ab",tf:"Great Vibes",bf:"Lora",sf:"Satisfy",tc:"#fffaf0",bc:"#fff4f6",sc:"#f3e5ab"},"Just married","Two hearts, one journey. Thank you for celebrating with us.",""),
+ T("lp_beach","Beach days","Love",{size:"story",tdy:.42,photoQ:"couple beach walk",bg:{type:"grad",c:["#0c3b4a","#1d7a8c"],a:160},bgdim:.4,deco:"hearts",ac:"#bde0fe",tf:"Dancing Script",bf:"Poppins",sf:"Caveat",tc:"#ffffff",bc:"#fff4f6",sc:"#bde0fe"},"Beach days with you","The waves, the breeze and you. Perfect.",""),
  T("love","Love note","Love",{bg:{type:"grad",c:["#ffe3ea","#ffb3c6"],a:160},deco:"hearts",ac:"#e75480",tf:"Great Vibes",bf:"Lora",sf:"Dancing Script",tc:"#9d174d",bc:"#5c0f2e",sc:"#9d174d"},"My love","Every day with you feels like a sweet answered prayer.",""),
  T("minimal","Simple quote","Quotes",{bg:{type:"solid",c:["#f7f4ee"]},deco:"rule",ac:"#c0392b",tf:"Cormorant Garamond",bf:"Lora",sf:"Lora",tc:"#1d1d1d",bc:"#333333",sc:"#777777",al:"left"},"Thoughts","Not every closed door is a no. Sometimes it is a not yet.",""),
  T("naija","Naija vibes","Pidgin",{bg:{type:"grad",c:["#008751","#00b36b"],a:135},deco:"dots",ac:"#ffffff",tf:"Baloo 2",bf:"Baloo 2",sf:"Baloo 2",tc:"#ffffff",bc:"#eafff3",sc:"#ffffff"},"Wetin dey sup?","No matter how far you don go, na God dey run am. Just dey hold body!",""),
@@ -486,7 +501,7 @@ const allT=()=>[...BUILT,...server];
 const tplById=id=>allT().find(t=>t.id===id)||BUILT[0];
 
 // ---------- state ----------
-const blank=t=>{const s={tpl:t.id,size:"square",title:t.title,body:t.body,sign:t.sign,photo:null,dim:55,decoOn:true,ts:100,bs:100,ss:100};for(const k of STYLE_KEYS)if(t[k]!==undefined)s[k]=JSON.parse(JSON.stringify(t[k]));if(t.photo)s.photo=t.photo;if(!s.stickers)s.stickers=[];return s};
+const blank=t=>{const s={tpl:t.id,size:"square",title:t.title,body:t.body,sign:t.sign,photo:null,dim:55,decoOn:true,ts:100,bs:100,ss:100};for(const k of STYLE_KEYS)if(t[k]!==undefined)s[k]=JSON.parse(JSON.stringify(t[k]));if(t.photo)s.photo=t.photo;if(t.tdy)s.tdy=t.tdy;if(!s.stickers)s.stickers=[];return s};
 // An empty design space: nothing shows until a template is tapped (or the AI makes a design)
 const EMPTY=size=>({...blank(BUILT[0]),tpl:"empty",size:size||"square",title:"",body:"",sign:"",stickers:[],photo:null,photos:[],bgimg:null,bg:{type:"solid",c:["#ffffff"]},decoOn:false,deco:"",lay:"",frame:null});
 const isEmpty=s=>!!s&&s.tpl==="empty"&&!s.title&&!s.body&&!s.sign&&!(s.stickers||[]).length&&!s.photo&&!s.bgimg&&!(s.photos||[]).length;
@@ -904,7 +919,7 @@ function draw(c,W,H,s,opt={}){
   const pad=S*(s.deco==="frame"||s.deco==="thin"?.12:.09);
   let [bx,by,bw,bh]=box?[box[0]+S*.05,box[1]+S*.05,box[2]-S*.1,box[3]-S*.1]:[pad,pad+(s.deco==="stripes"?S*.05:0),W-pad*2,H-pad*2-(s.deco==="stripes"?S*.1:0)];
   if(s.deco==="quotes"&&s.decoOn&&!box){by+=S*.08;bh-=S*.08}
-  textBlock(c,s,S,bx,by,bw,bh,{shadow:!!s.photo})}
+  textBlock(c,s,S,bx,by,bw,bh,{shadow:!!(s.photo||s.bgimg)})}
  if(unfx)unfx();
  paintStickers(c,W,H,s,S0,opt);
  if(mark){c.globalAlpha=.55;c.fillStyle=((s.photo&&L==="mag")||(s.photo&&!["photo","logo","cv","card","collage"].includes(L))||isDark(s))?"#fff":"#000";c.font=`600 ${S0*.022}px Poppins,sans-serif`;c.textAlign="right";c.textBaseline="bottom";const inset=s.decoOn&&["frame","thin","stripes"].includes(s.deco)?S0*.075:S0*.022;c.fillText("Made with Creativfy · IniArt™",W-S0*(inset>S0*.03?.09:.03),H-inset);c.globalAlpha=1}
@@ -1004,13 +1019,25 @@ if(document.fonts){document.fonts.addEventListener&&document.fonts.addEventListe
 // ---------- template strip ----------
 function cats(){const cs=["All",...new Set(allT().map(t=>t.cat))];$("cats").innerHTML=cs.map(c=>`<button class="chip ${c===cat?"on":""}" data-c="${c}">${c}</button>`).join("")}
 function thumbs(){const list=allT().filter(t=>cat==="All"||t.cat===cat);
- $("strip").innerHTML=list.map(t=>`<button class="tpl ${t.id===st.tpl?"on":""}" data-id="${t.id}" aria-label="${esc(t.name)} template"><canvas width="216" height="216"></canvas><span>${esc(t.name)}</span>${admin&&t.server?`<span class="x" data-del="${t.id}" role="button" aria-label="Delete ${esc(t.name)}">×</span>`:""}</button>`).join("");
+ $("strip").innerHTML=list.map(t=>`<button class="tpl ${t.id===st.tpl?"on":""}" data-id="${t.id}" aria-label="${esc(t.name)} template"><canvas width="216" height="216"></canvas>${t.photoQ?'<i class="tphoto">📷</i>':""}<span>${esc(t.name)}</span>${admin&&t.server?`<span class="x" data-del="${t.id}" role="button" aria-label="Delete ${esc(t.name)}">×</span>`:""}</button>`).join("");
  const was=mark;mark=false;$("strip").querySelectorAll(".tpl").forEach(b=>{const t=tplById(b.dataset.id),s=blank(t),c=b.querySelector("canvas").getContext("2d");c.scale(.2,.2);draw(c,1080,1080,s)});mark=was}
 const esc=s=>String(s||"").replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));
 $("cats").onclick=e=>{const b=e.target.closest("[data-c]");if(!b)return;cat=b.dataset.c;cats();thumbs()};
 $("strip").onclick=async e=>{const d=e.target.closest("[data-del]");if(d){e.stopPropagation();if(!confirmDel(d.dataset.del))return;return}
  const b=e.target.closest("[data-id]");if(!b)return;applyTpl(tplById(b.dataset.id),true)};
-function applyTpl(t,keepText){if(credOn){credOn=false;updateMark()}const ns=blank(t);ns.size=t.size||(st.size==="page"&&!["cv","prog","mag","cert"].includes(t.lay)?"square":st.size);if(st.photos&&st.photos.length)ns.photos=st.photos;if(st.photo&&["photo","mag","cv","card","logo"].includes(t.lay)&&["photo","mag","cv","card","logo"].includes(st.lay))ns.photo=st.photo;ns.fx=st.fx;ns.speed=st.speed;if(!ns.stickers.length&&(st.stickers||[]).length&&!(tplById(st.tpl).stickers||[]).length)ns.stickers=st.stickers;sel=-1;selUI();if(keepText&&(st.title||st.body)&&isEdited()){ns.title=st.title;ns.body=st.body;ns.sign=st.sign}st=ns;syncInputs();loadFonts().then(render);changed();thumbs()}
+// 💞 photo templates: a real, licensed photo of a couple goes behind the words
+let lovePick="";
+async function lovePhoto(t){const id=t.id;toast("Finding a lovely photo…",2500);
+ try{const pg=1+Math.floor(Math.random()*3),d=await getJSON(`/inspo?q=${encodeURIComponent(t.photoQ)}&page=${pg}`);
+  if(!d.ok||!(d.photos||[]).length)throw new Error(d.error==="busy"?"busy":"none");
+  const P=d.photos.filter(p=>p.id!==lovePick),x=(P.length?P:d.photos)[Math.floor(Math.random()*(P.length||d.photos.length))],big=x.l||x.s;lovePick=x.id;
+  const r=await fetch(big.startsWith(API)?big:API+"/inspo/img?u="+encodeURIComponent(big));if(!r.ok)throw 0;
+  const u=URL.createObjectURL(await r.blob()),im=await shrinkPhoto(u,1400);URL.revokeObjectURL(u);
+  if(st.tpl!==id)return;st.bgimg=im;st.bgdim=t.bgdim??.4;st.pcredit=x.by?{by:x.by,url:x.byUrl||x.url||"",src:d.src}:null;
+  if(x.dl)fetch(API+"/inspo/used?u="+encodeURIComponent(x.dl)).catch(()=>0);changed();
+  toast("Tap the template again for a different photo",2500)}
+ catch(e){toast(e&&e.message==="busy"?"The photo library is busy. Try again in a minute.":"Couldn't get a photo right now. Check your internet and tap the template again.",3500)}}
+function applyTpl(t,keepText){if(credOn){credOn=false;updateMark()}const ns=blank(t);ns.size=t.size||(st.size==="page"&&!["cv","prog","mag","cert"].includes(t.lay)?"square":st.size);if(st.photos&&st.photos.length)ns.photos=st.photos;if(st.photo&&["photo","mag","cv","card","logo"].includes(t.lay)&&["photo","mag","cv","card","logo"].includes(st.lay))ns.photo=st.photo;ns.fx=st.fx;ns.speed=st.speed;if(!ns.stickers.length&&(st.stickers||[]).length&&!(tplById(st.tpl).stickers||[]).length)ns.stickers=st.stickers;sel=-1;selUI();if(keepText&&(st.title||st.body)&&isEdited()){ns.title=st.title;ns.body=st.body;ns.sign=st.sign}st=ns;syncInputs();loadFonts().then(render);changed();thumbs();if(t.photoQ)lovePhoto(t)}
 function isEdited(){const t=tplById(st.tpl);return st.title!==t.title||st.body!==t.body||st.sign!==t.sign}
 let delArm=null;function confirmDel(id){if(delArm!==id){delArm=id;toast("Tap × again to delete this template for everyone");setTimeout(()=>delArm=null,3000);return false}
  delArm=null;fetch(API+"/admin/template/"+id,{method:"DELETE",headers:{"X-Pin":adminPin}}).then(r=>r.json()).then(d=>{if(d.ok){server=server.filter(t=>t.id!==id);cats();thumbs();toast("Template deleted")}else toast(d.error||"Could not delete")}).catch(()=>toast("No connection"));return true}
@@ -1116,7 +1143,7 @@ $("refFile").onchange=e=>{const f=e.target.files[0];e.target.value="";if(!f)retu
 $("refX").onclick=()=>{ref=null;refUI()};
 $("newDesign").onclick=()=>{if(credOn){credOn=false;updateMark();render()}chat=[];ref=null;refUI();$("dchat").hidden=true;$("ask").placeholder="Describe your design… e.g. gold wedding thank-you card for Status";toast("Starting fresh. Describe your new design.")};
 // ✕ on the design: one tap clears everything (Undo for a few seconds, in case of a mistake)
-function clrBtn(){const b=$("vClear");if(b)b.hidden=isEmpty(st)}
+function clrBtn(){const b=$("vClear");if(b)b.hidden=isEmpty(st);const pc=$("pcred");if(pc){const c=st.bgimg&&st.pcredit;pc.hidden=!c;if(c){pc.textContent=`📷 Photo: ${st.pcredit.by} on ${{unsplash:"Unsplash",pexels:"Pexels",pixabay:"Pixabay"}[st.pcredit.src]||"Unsplash"}`;pc.href=st.pcredit.url||"#"}}}
 $("vClear").onclick=()=>{
  const old=st;st=EMPTY(st.size);sel=-1;try{selUI();syncInputs()}catch(e){}
  if(typeof credOn!=="undefined"&&credOn){credOn=false;try{updateMark()}catch(e){}}
